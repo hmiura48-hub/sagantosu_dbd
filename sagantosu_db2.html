@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0096D2" />
+  <title>サガン鳥栖 | 2026/27 J2 DASHBOARD</title>
+  <style>
+    :root {
+      --sagan-blue: #00A0D2;
+      --sagan-blue-dark: #0096D2;
+      --sagan-blue-deep: #006c99;
+      --sagan-blue-soft: #eaf7fc;
+      --sagan-pink: #E95599;
+      --sagan-pink-deep: #b83272;
+      --sagan-pink-soft: #fdf0f6;
+      --sagan-navy: #0c233a;
+      --bg: #eef5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #586c80;
+      --border: #cfe4ef;
+      --win: #15803d;
+      --draw: #64748b;
+      --loss: #b91c1c;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(0, 150, 210, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+      line-height: 1.45;
+    }
+
+    /* ヘッダー（サガンブルーメイン × サガンピンクグラデーション） */
+    .header {
+      background: linear-gradient(125deg, var(--sagan-blue-deep) 0%, var(--sagan-blue-dark) 42%, var(--sagan-blue) 74%, var(--sagan-pink) 100%);
+      color: #fff;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 13px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 2px solid var(--sagan-pink);
+      box-shadow: 0 4px 14px rgba(0, 150, 210, 0.24);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .crest {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 2px;
+      object-fit: contain;
+      border: 2px solid var(--sagan-pink);
+      flex-shrink: 0;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin: 1px 0 0;
+      font-size: 11px;
+      color: #f0faff;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sync-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 30px;
+      white-space: nowrap;
+    }
+
+    .sync-btn.live-toggle-active {
+      background: var(--sagan-pink);
+      border-color: #fff;
+      color: #fff;
+    }
+
+    .sync-btn:active {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .status-line {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #f5fcff;
+      gap: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .dot.live {
+      background: var(--sagan-pink);
+      box-shadow: 0 0 0 3px rgba(233, 85, 153, 0.45);
+    }
+
+    /* メイン */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 12px 24px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    /* 試合開催日：メイン速報カード */
+    .live-hero-card {
+      display: none;
+      background: linear-gradient(135deg, var(--sagan-blue-dark) 0%, var(--sagan-blue) 58%, var(--sagan-pink) 100%);
+      color: #fff;
+      border: 2px solid var(--sagan-pink);
+      box-shadow: 0 10px 24px rgba(0, 150, 210, 0.25);
+    }
+
+    .live-hero-card.active {
+      display: block;
+    }
+
+    .live-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--sagan-pink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .live-clock {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 14px;
+      padding: 14px 10px;
+      margin-bottom: 10px;
+    }
+
+    .live-team {
+      flex: 1;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .live-score-box {
+      text-align: center;
+      min-width: 96px;
+    }
+
+    .live-score {
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .live-state-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .live-meta {
+      font-size: 11px;
+      color: #f5fcff;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-bottom: 10px;
+    }
+
+    /* 速報内：当日自クラブスタメン */
+    .lineup-panel {
+      background: rgba(12, 35, 58, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+
+    .lineup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .lineup-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lineup-formation-badge {
+      background: #fff;
+      color: var(--sagan-pink-deep);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lineup-pending {
+      font-size: 11px;
+      color: #f5fcff;
+      padding: 6px 2px;
+    }
+
+    .lineup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 480px) {
+      .lineup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lineup-player {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .lineup-pos {
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--sagan-blue-deep);
+      flex-shrink: 0;
+    }
+
+    .lineup-pos.fw {
+      background: var(--sagan-pink);
+      color: #fff;
+    }
+
+    .lineup-num {
+      font-weight: 900;
+      color: #ffd0e6;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .lineup-name {
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lineup-subs {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 11px;
+      color: #f5fcff;
+      line-height: 1.5;
+    }
+
+    .lineup-subs-label {
+      font-weight: 800;
+      color: #ffd0e6;
+      margin-right: 4px;
+    }
+
+    .live-events {
+      background: rgba(12, 35, 58, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .live-events-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffe3f0;
+      margin-bottom: 6px;
+    }
+
+    .live-event-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .live-event-item:last-child {
+      border-bottom: none;
+    }
+
+    .live-min {
+      font-weight: 900;
+      color: #ffd0e6;
+      min-width: 34px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--sagan-navy);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 15px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--sagan-blue) 0%, var(--sagan-pink) 100%);
+    }
+
+    .card-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* チーム成績KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .kpi-box {
+      background: var(--sagan-blue-soft);
+      border: 1px solid #bce4f5;
+      border-radius: 12px;
+      padding: 9px 2px;
+    }
+
+    .kpi-box.primary-kpi {
+      background: linear-gradient(135deg, var(--sagan-blue-dark) 0%, var(--sagan-blue) 70%, var(--sagan-pink) 100%);
+      border-color: var(--sagan-blue-dark);
+      color: #fff;
+    }
+
+    .kpi-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--sagan-blue-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-box.primary-kpi .kpi-val {
+      color: #fff;
+    }
+
+    .kpi-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .kpi-box.primary-kpi .kpi-lbl {
+      color: #f5fcff;
+    }
+
+    /* 前節試合結果 */
+    .result-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--sagan-blue-soft) 0%, var(--sagan-pink-soft) 100%);
+      border: 1px solid #bce4f5;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .res-team {
+      flex: 1;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--sagan-navy);
+    }
+
+    .res-score-wrap {
+      text-align: center;
+      min-width: 82px;
+    }
+
+    .res-score {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--sagan-blue-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .res-badge {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .res-W { background: var(--win); }
+    .res-D { background: var(--draw); }
+    .res-L { background: var(--loss); }
+
+    .venue-line {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+
+    /* 前節MOM */
+    .mom-sec-pill {
+      display: inline-block;
+      background: var(--sagan-pink);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .mom-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(120deg, var(--sagan-blue-dark) 0%, var(--sagan-blue) 62%, var(--sagan-pink) 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .mom-num {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--sagan-pink);
+      font-size: 16px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .mom-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mom-name {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .mom-reason {
+      font-size: 11px;
+      color: #f5fcff;
+      margin-top: 2px;
+    }
+
+    /* ハイライト動画 */
+    .video-frame {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--sagan-navy);
+      border: 1px solid #bce4f5;
+    }
+
+    .video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-ext-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sagan-blue-dark);
+      text-decoration: none;
+    }
+
+    /* 次節予定 */
+    .next-card {
+      background: linear-gradient(135deg, var(--sagan-blue-dark) 0%, var(--sagan-blue) 58%, var(--sagan-pink) 100%);
+      color: #fff;
+      border-color: var(--sagan-blue-dark);
+    }
+
+    .next-pill {
+      display: inline-block;
+      background: var(--sagan-pink);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .next-teams {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0;
+      text-align: center;
+    }
+
+    .next-team {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .next-vs {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .next-meta {
+      font-size: 12px;
+      color: #f5fcff;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+
+    /* 順位表：昇降格圏凡例＆カラー表示（全20クラブ縦スクロール） */
+    .zone-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--sagan-blue-soft) 0%, var(--sagan-pink-soft) 100%);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .zone-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .zone-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .zone-swatch.auto-promo {
+      background: linear-gradient(135deg, var(--sagan-blue-deep), var(--sagan-blue));
+    }
+
+    .zone-swatch.po-promo {
+      background: linear-gradient(135deg, var(--sagan-pink), var(--sagan-pink-deep));
+    }
+
+    .zone-swatch.relegation {
+      background: linear-gradient(135deg, #475569, #7f1d1d);
+    }
+
+    .standings-scroll-v {
+      max-height: 68vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table.standings {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.standings th,
+    table.standings td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.standings thead th {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      background: linear-gradient(90deg, var(--sagan-blue-dark) 0%, var(--sagan-blue) 78%, var(--sagan-pink) 100%);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    table.standings th.col-club,
+    table.standings td.col-club {
+      text-align: left;
+      padding-left: 8px;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      min-width: 20px;
+      height: 20px;
+      line-height: 20px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    table.standings tr.zone-auto-promo {
+      background: linear-gradient(90deg, rgba(0, 150, 210, 0.1) 0%, rgba(255, 255, 255, 0) 65%);
+    }
+    table.standings tr.zone-auto-promo td:first-child {
+      box-shadow: inset 4px 0 0 var(--sagan-blue-deep);
+    }
+    table.standings tr.zone-auto-promo .rank-badge {
+      background: linear-gradient(135deg, var(--sagan-blue-deep), var(--sagan-blue));
+      color: #fff;
+    }
+
+    table.standings tr.zone-po-promo {
+      background: linear-gradient(90deg, rgba(233, 85, 153, 0.1) 0%, rgba(255, 255, 255, 0) 65%);
+    }
+    table.standings tr.zone-po-promo td:first-child {
+      box-shadow: inset 4px 0 0 var(--sagan-pink);
+    }
+    table.standings tr.zone-po-promo .rank-badge {
+      background: linear-gradient(135deg, var(--sagan-pink), var(--sagan-pink-deep));
+      color: #fff;
+    }
+
+    table.standings tr.zone-relegation {
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.1) 0%, rgba(255, 255, 255, 0) 65%);
+    }
+    table.standings tr.zone-relegation td:first-child {
+      box-shadow: inset 4px 0 0 #7f1d1d;
+    }
+    table.standings tr.zone-relegation .rank-badge {
+      background: linear-gradient(135deg, #475569, #7f1d1d);
+      color: #fff;
+    }
+
+    table.standings tr.tosu-row {
+      background: linear-gradient(90deg, var(--sagan-blue-soft) 0%, var(--sagan-pink-soft) 100%);
+      font-weight: 800;
+    }
+
+    table.standings tr.tosu-row td:first-child {
+      box-shadow: inset 4px 0 0 var(--sagan-pink);
+      color: var(--sagan-pink);
+    }
+
+    .club-tag {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    .club-tag.auto { background: #e0f2fe; color: var(--sagan-blue-deep); }
+    .club-tag.po { background: #fce7f3; color: var(--sagan-pink-deep); }
+    .club-tag.rel { background: #f1f5f9; color: #7f1d1d; border: 1px solid #cbd5e1; }
+
+    /* 所属選手・個人成績 */
+    .leaders-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .leader-card {
+      background: linear-gradient(135deg, var(--sagan-blue-soft) 0%, var(--sagan-pink-soft) 100%);
+      border: 1px solid #bce4f5;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .leader-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--sagan-blue-dark);
+    }
+
+    .leader-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--sagan-navy);
+      margin-top: 2px;
+    }
+
+    .leader-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--sagan-pink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .player-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #bce4f5;
+      background: #f9fdff;
+      font-size: 13px;
+      color: var(--sagan-navy);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--sagan-blue);
+      background: #fff;
+    }
+
+    .filter-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid #bce4f5;
+      background: #fff;
+      color: var(--sagan-blue-dark);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 32px;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, var(--sagan-blue-dark) 0%, var(--sagan-blue) 68%, var(--sagan-pink) 100%);
+      color: #fff;
+      border-color: var(--sagan-blue);
+    }
+
+    .player-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .p-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: #fff;
+    }
+
+    .p-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .p-identity {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pos-tag {
+      display: inline-block;
+      min-width: 26px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      color: #fff;
+      background: var(--sagan-blue);
+      flex-shrink: 0;
+    }
+
+    .pos-tag.fw { background: var(--sagan-pink); }
+    .pos-tag.gk { background: #0284c7; }
+    .pos-tag.df { background: #0369a1; }
+    .pos-tag.mf { background: #0096D2; }
+
+    .p-num {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--sagan-blue-dark);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .p-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--sagan-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-origin {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .p-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+      background: var(--sagan-blue-soft);
+      border-radius: 10px;
+      padding: 7px 4px;
+    }
+
+    .p-metric-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--sagan-navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .p-metric-val.goal-active {
+      color: var(--sagan-pink);
+    }
+
+    .p-metric-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* 全日程リスト */
+    .sched-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sched-item:last-child { border-bottom: none; }
+    .sched-sec { font-size: 11px; color: var(--muted); }
+    .sched-teams { font-size: 13px; font-weight: 700; color: var(--sagan-navy); }
+    .sched-venue { font-size: 11px; color: var(--sagan-blue-dark); font-weight: 600; }
+    .sched-right { text-align: right; font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+    /* 下部タブ */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 2px solid var(--sagan-blue);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 40;
+      box-shadow: 0 -3px 12px rgba(0, 150, 210, 0.1);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 9px 2px;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--sagan-blue-dark);
+      background: linear-gradient(180deg, var(--sagan-blue-soft) 0%, var(--sagan-pink-soft) 100%);
+      box-shadow: inset 0 2px 0 var(--sagan-pink);
+    }
+
+    .nav-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <img
+          class="crest"
+          src="https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Yo0XfMGkdCnHRx0BfOyyNA_500x500.png"
+          alt="サガン鳥栖"
+        />
+        <div>
+          <h1 class="title">サガン鳥栖</h1>
+          <p class="subtitle">2026/27 明治安田J2リーグ</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-live-toggle" class="sync-btn" type="button" title="試合速報モード切替">⚡ 速報</button>
+        <button id="btn-refresh" class="sync-btn" type="button">↻ 更新</button>
+      </div>
+    </div>
+    <div class="status-line">
+      <span><i id="status-dot" class="dot"></i><span id="data-source">Jリーグ公式 / スタッツデータ 同期済</span></span>
+      <span id="synced-time"></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- メイン画面（ホーム） -->
+    <section id="view-home" class="view active">
+      <!-- 試合開催日：最上部にメイン表示される速報カード -->
+      <div id="live-match-card" class="card live-hero-card"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">チーム成績</h2>
+          <span class="card-meta" id="round-badge">第20節終了時点</span>
+        </div>
+        <div class="kpi-grid" id="team-kpi-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">前節試合結果</h2>
+          <span class="card-meta" id="prev-round-label"></span>
+        </div>
+        <div id="prev-match-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">前節 MAN OF THE MATCH</h2>
+          <span class="card-meta" id="mom-round-label"></span>
+        </div>
+        <div id="mom-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">前節ハイライト</h2>
+          <span class="card-meta" id="highlight-round-label"></span>
+        </div>
+        <div class="video-frame">
+          <iframe
+            id="highlight-iframe"
+            src="https://www.youtube.com/embed/_1Br3-NXe9w"
+            title="前節ハイライト"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <a
+          id="highlight-ext-link"
+          class="video-ext-link"
+          href="https://www.youtube.com/watch?v=_1Br3-NXe9w"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Jリーグ公式YouTubeで視聴する ↗</a>
+      </div>
+
+      <div class="card next-card">
+        <div class="card-head" style="margin-bottom: 6px;">
+          <span class="next-pill" id="next-round-pill">NEXT MATCH</span>
+          <span style="font-size: 11px; color: #f5fcff; font-weight: 700;">公式日程</span>
+        </div>
+        <div id="next-match-box"></div>
+      </div>
+    </section>
+
+    <!-- 下部タブ2：順位表 -->
+    <section id="view-standings" class="view">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">J2 順位表（全20クラブ）</h2>
+          <span class="card-meta" id="standings-round"></span>
+        </div>
+        <div class="zone-legend" aria-label="昇降格圏凡例">
+          <span class="zone-item"><i class="zone-swatch auto-promo"></i>1〜2位：J1自動昇格圏</span>
+          <span class="zone-item"><i class="zone-swatch po-promo"></i>3〜6位：J1昇格プレーオフ圏</span>
+          <span class="zone-item"><i class="zone-swatch relegation"></i>19〜20位：昇降格・降格圏</span>
+        </div>
+        <div class="standings-scroll-v" id="standings-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 下部タブ3：所属選手と成績 -->
+    <section id="view-players" class="view">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">所属選手・個人成績（2026/27）</h2>
+          <span class="card-meta" id="player-count-meta"></span>
+        </div>
+
+        <div class="leaders-strip" id="player-leaders"></div>
+
+        <div class="player-toolbar">
+          <input
+            id="player-search"
+            class="search-input"
+            type="search"
+            placeholder="選手名・背番号・出身地で検索"
+          />
+          <div class="filter-wrap" id="pos-filter-row">
+            <button class="chip active" data-pos="ALL">全員</button>
+            <button class="chip" data-pos="GK">GK</button>
+            <button class="chip" data-pos="DF">DF</button>
+            <button class="chip" data-pos="MF">MF</button>
+            <button class="chip" data-pos="FW">FW</button>
+          </div>
+          <div class="filter-wrap" id="sort-chip-row">
+            <button class="chip active" data-sort="num">背番号順</button>
+            <button class="chip" data-sort="goals">得点順</button>
+            <button class="chip" data-sort="apps">出場数順</button>
+            <button class="chip" data-sort="starts">先発数順</button>
+          </div>
+        </div>
+
+        <div class="player-cards" id="player-cards-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 下部タブ4：日程・会場 -->
+    <section id="view-schedule" class="view">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">試合日程・会場（2026/27）</h2>
+          <span class="card-meta">J2リーグ</span>
+        </div>
+        <div id="schedule-list-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="view-home">
+      <span class="nav-icon">🏠</span>
+      <span>ホーム</span>
+    </button>
+    <button class="nav-btn" data-target="view-standings">
+      <span class="nav-icon">🏆</span>
+      <span>順位表</span>
+    </button>
+    <button class="nav-btn" data-target="view-players">
+      <span class="nav-icon">👕</span>
+      <span>選手・成績</span>
+    </button>
+    <button class="nav-btn" data-target="view-schedule">
+      <span class="nav-icon">🏟</span>
+      <span>日程・会場</span>
+    </button>
+  </nav>
+
+  <script>
+    const LIVE_JSON_URL = "./tosu_2026_27_live.json";
+    const AUTO_REFRESH_MS = 300000;
+
+    const SEASON_DATA = {
+      meta: {
+        season: "2026/27",
+        roundLabel: "第20節終了時点",
+        source: "J.LEAGUE / 2026/27 J2データ 同期済"
+      },
+      liveMatch: null,
+      prevMatch: {
+        sec: "第20節",
+        date: "2026/11/29 (日) 14:00 KO",
+        home: "テゲバジャーロ宮崎",
+        away: "サガン鳥栖",
+        hs: 1,
+        as: 2,
+        venue: "KUROKIRI STADIUM（都城市）",
+        highlightYoutubeId: "_1Br3-NXe9w"
+      },
+      manOfTheMatch: {
+        sec: "第20節",
+        matchLabel: "第20節 テゲバジャーロ宮崎戦（2026/11/29）",
+        num: 10,
+        pos: "FW",
+        name: "鈴木 大馳",
+        reason: "アウェイの宮崎戦で勝負強さを発揮し、チームの逆転・競り勝ちに大きく貢献"
+      },
+      nextMatch: {
+        sec: "第21節",
+        date: "2026/12/05 (土) 14:00 KO",
+        home: "ヴァンフォーレ甲府",
+        away: "サガン鳥栖",
+        venue: "JITリサイクルインクスタジアム（甲府市）"
+      },
+      upcoming: [
+        { sec: "第21節", date: "2026/12/05 (土) 14:00", home: "ヴァンフォーレ甲府", away: "サガン鳥栖", venue: "JITリサイクルインクスタジアム" },
+        { sec: "第22節", date: "2026/12/12 (土) 14:00", home: "サガン鳥栖", away: "横浜FC", venue: "駅前不動産スタジアム" },
+        { sec: "第23節", date: "2027/02/20 (土) 18:00", home: "サガン鳥栖", away: "アルビレックス新潟", venue: "駅前不動産スタジアム" },
+        { sec: "第24節", date: "2027/02/27 (土) 18:00", home: "栃木シティFC", away: "サガン鳥栖", venue: "CITY FOOTBALL STATION" },
+        { sec: "第25節", date: "2027/03/06 (土) 18:00", home: "サガン鳥栖", away: "モンテディオ山形", venue: "駅前不動産スタジアム" },
+        { sec: "第26節", date: "2027/03/13 (土) 18:00", home: "サガン鳥栖", away: "FC今治", venue: "駅前不動産スタジアム" },
+        { sec: "第27節", date: "2027/03/17 (水) 18:00", home: "藤枝MYFC", away: "サガン鳥栖", venue: "藤枝総合運動公園 サッカー場" },
+        { sec: "第28節", date: "2027/03/20 (土) 18:00", home: "カターレ富山", away: "サガン鳥栖", venue: "富山県総合運動公園 陸上競技場" }
+      ],
+      results: [
+        { sec: "第20節", date: "2026/11/29", home: "テゲバジャーロ宮崎", away: "サガン鳥栖", hs: 1, as: 2, venue: "KUROKIRI STADIUM" },
+        { sec: "第19節", date: "2026/11/25", home: "サガン鳥栖", away: "大分トリニータ", hs: 4, as: 0, venue: "駅前不動産スタジアム" },
+        { sec: "第18節", date: "2026/11/21", home: "サガン鳥栖", away: "ベガルタ仙台", hs: 1, as: 1, venue: "駅前不動産スタジアム" },
+        { sec: "第17節", date: "2026/11/15", home: "北海道コンサドーレ札幌", away: "サガン鳥栖", hs: 1, as: 2, venue: "札幌" },
+        { sec: "第16節", date: "2026/11/07", home: "サガン鳥栖", away: "カターレ富山", hs: 1, as: 2, venue: "駅前不動産スタジアム" },
+        { sec: "第15節", date: "2026/11/03", home: "湘南ベルマーレ", away: "サガン鳥栖", hs: 0, as: 1, venue: "レモンガススタジアム平塚" },
+        { sec: "第14節", date: "2026/10/31", home: "ジュビロ磐田", away: "サガン鳥栖", hs: 2, as: 0, venue: "ヤマハスタジアム" },
+        { sec: "第13節", date: "2026/10/25", home: "サガン鳥栖", away: "ヴァンラーレ八戸", hs: 2, as: 0, venue: "駅前不動産スタジアム" },
+        { sec: "第12節", date: "2026/10/21", home: "アルビレックス新潟", away: "サガン鳥栖", hs: 2, as: 1, venue: "デンカビッグスワンスタジアム" },
+        { sec: "第11節", date: "2026/10/17", home: "サガン鳥栖", away: "RB大宮アルディージャ", hs: 2, as: 1, venue: "駅前不動産スタジアム" },
+        { sec: "第10節", date: "2026/10/10", home: "サガン鳥栖", away: "藤枝MYFC", hs: 1, as: 0, venue: "駅前不動産スタジアム" },
+        { sec: "第9節", date: "2026/10/04", home: "ブラウブリッツ秋田", away: "サガン鳥栖", hs: 1, as: 0, venue: "ソユースタジアム" },
+        { sec: "第8節", date: "2026/09/26", home: "モンテディオ山形", away: "サガン鳥栖", hs: 2, as: 0, venue: "NDソフトスタジアム山形" },
+        { sec: "第7節", date: "2026/09/19", home: "サガン鳥栖", away: "いわきFC", hs: 1, as: 3, venue: "駅前不動産スタジアム" },
+        { sec: "第6節", date: "2026/09/12", home: "FC今治", away: "サガン鳥栖", hs: 1, as: 0, venue: "アシックス里山スタジアム" },
+        { sec: "第5節", date: "2026/09/05", home: "サガン鳥栖", away: "テゲバジャーロ宮崎", hs: 2, as: 0, venue: "駅前不動産スタジアム" },
+        { sec: "第4節", date: "2026/08/29", home: "横浜FC", away: "サガン鳥栖", hs: 2, as: 2, venue: "ニッパツ三ツ沢球技場" },
+        { sec: "第3節", date: "2026/08/22", home: "サガン鳥栖", away: "栃木シティFC", hs: 1, as: 3, venue: "駅前不動産スタジアム" },
+        { sec: "第2節", date: "2026/08/16", home: "徳島ヴォルティス", away: "サガン鳥栖", hs: 0, as: 0, venue: "ポカリスエットスタジアム" },
+        { sec: "第1節", date: "2026/08/08", home: "サガン鳥栖", away: "ヴァンフォーレ甲府", hs: 2, as: 0, venue: "駅前不動産スタジアム" }
+      ],
+      standings: [
+        { rank: 1, club: "アルビレックス新潟", played: 20, pts: 41, w: 13, d: 2, l: 5, gf: 33, ga: 30, gd: 3 },
+        { rank: 2, club: "カターレ富山", played: 20, pts: 38, w: 11, d: 5, l: 4, gf: 36, ga: 21, gd: 15 },
+        { rank: 3, club: "ベガルタ仙台", played: 20, pts: 37, w: 11, d: 4, l: 5, gf: 37, ga: 18, gd: 19 },
+        { rank: 4, club: "RB大宮アルディージャ", played: 20, pts: 36, w: 10, d: 6, l: 4, gf: 32, ga: 21, gd: 11 },
+        { rank: 5, club: "横浜FC", played: 20, pts: 35, w: 10, d: 5, l: 5, gf: 30, ga: 18, gd: 12 },
+        { rank: 6, club: "テゲバジャーロ宮崎", played: 20, pts: 33, w: 9, d: 6, l: 5, gf: 29, ga: 20, gd: 9 },
+        { rank: 7, club: "ジュビロ磐田", played: 20, pts: 32, w: 9, d: 5, l: 6, gf: 28, ga: 22, gd: 6 },
+        { rank: 8, club: "湘南ベルマーレ", played: 20, pts: 32, w: 8, d: 8, l: 4, gf: 25, ga: 21, gd: 4 },
+        { rank: 9, club: "北海道コンサドーレ札幌", played: 20, pts: 32, w: 10, d: 2, l: 8, gf: 29, ga: 26, gd: 3 },
+        { rank: 10, club: "サガン鳥栖", played: 20, pts: 30, w: 9, d: 3, l: 8, gf: 24, ga: 21, gd: 3 },
+        { rank: 11, club: "いわきFC", played: 20, pts: 28, w: 8, d: 4, l: 8, gf: 27, ga: 22, gd: 5 },
+        { rank: 12, club: "徳島ヴォルティス", played: 20, pts: 26, w: 8, d: 2, l: 10, gf: 22, ga: 25, gd: -3 },
+        { rank: 13, club: "ブラウブリッツ秋田", played: 20, pts: 25, w: 6, d: 7, l: 7, gf: 22, ga: 24, gd: -2 },
+        { rank: 14, club: "大分トリニータ", played: 20, pts: 23, w: 5, d: 8, l: 7, gf: 19, ga: 24, gd: -5 },
+        { rank: 15, club: "モンテディオ山形", played: 20, pts: 22, w: 7, d: 1, l: 12, gf: 23, ga: 30, gd: -7 },
+        { rank: 16, club: "ヴァンラーレ八戸", played: 20, pts: 21, w: 6, d: 3, l: 11, gf: 18, ga: 31, gd: -13 },
+        { rank: 17, club: "藤枝MYFC", played: 20, pts: 19, w: 4, d: 7, l: 9, gf: 19, ga: 25, gd: -6 },
+        { rank: 18, club: "FC今治", played: 20, pts: 18, w: 5, d: 3, l: 12, gf: 17, ga: 34, gd: -17 },
+        { rank: 19, club: "栃木シティFC", played: 20, pts: 16, w: 4, d: 4, l: 12, gf: 20, ga: 29, gd: -9 },
+        { rank: 20, club: "ヴァンフォーレ甲府", played: 20, pts: 12, w: 3, d: 3, l: 14, gf: 13, ga: 41, gd: -28 }
+      ],
+      players: [
+        { num: 1, pos: "GK", name: "泉森 涼太", apps: 10, starts: 10, subs: 0, goals: 0, origin: "大阪" },
+        { num: 12, pos: "GK", name: "松原 颯汰", apps: 10, starts: 10, subs: 0, goals: 0, origin: "大阪" },
+        { num: 31, pos: "GK", name: "藤嶋 栄介", apps: 0, starts: 0, subs: 0, goals: 0, origin: "熊本" },
+        { num: 3, pos: "DF", name: "神山 京右", apps: 1, starts: 0, subs: 1, goals: 0, origin: "神奈川" },
+        { num: 4, pos: "DF", name: "今津 佑太", apps: 6, starts: 2, subs: 4, goals: 0, origin: "山梨" },
+        { num: 5, pos: "DF", name: "長澤 シヴァ タファリ", apps: 19, starts: 14, subs: 5, goals: 0, origin: "東京" },
+        { num: 26, pos: "DF", name: "安藤 寿岐", apps: 12, starts: 11, subs: 1, goals: 0, origin: "佐賀" },
+        { num: 28, pos: "DF", name: "吉田 真那斗", apps: 24, starts: 20, subs: 4, goals: 0, origin: "静岡" },
+        { num: 33, pos: "DF", name: "小川 大空", apps: 7, starts: 7, subs: 0, goals: 0, origin: "大阪" },
+        { num: 37, pos: "DF", name: "森下 怜哉", apps: 10, starts: 8, subs: 2, goals: 0, origin: "大阪" },
+        { num: 44, pos: "DF", name: "阿部 海大", apps: 19, starts: 18, subs: 1, goals: 1, origin: "大分" },
+        { num: 76, pos: "DF", name: "磯谷 駿", apps: 0, starts: 0, subs: 0, goals: 0, origin: "山口" },
+        { num: 2, pos: "MF", name: "松本 凪生", apps: 6, starts: 2, subs: 4, goals: 0, origin: "大阪" },
+        { num: 6, pos: "MF", name: "櫻井 辰徳", apps: 14, starts: 13, subs: 1, goals: 1, origin: "埼玉" },
+        { num: 7, pos: "MF", name: "坂本 亘基", apps: 12, starts: 11, subs: 1, goals: 1, origin: "熊本" },
+        { num: 8, pos: "MF", name: "楢原 慶輝", apps: 0, starts: 0, subs: 0, goals: 0, origin: "福岡" },
+        { num: 13, pos: "MF", name: "城定 幹大", apps: 6, starts: 0, subs: 6, goals: 0, origin: "埼玉" },
+        { num: 14, pos: "MF", name: "堺屋 佳介", apps: 0, starts: 0, subs: 0, goals: 0, origin: "福岡" },
+        { num: 16, pos: "MF", name: "西澤 健太", apps: 20, starts: 17, subs: 3, goals: 0, origin: "静岡" },
+        { num: 18, pos: "MF", name: "玄 理吾", apps: 17, starts: 13, subs: 4, goals: 1, origin: "兵庫" },
+        { num: 20, pos: "MF", name: "中原 輝", apps: 17, starts: 3, subs: 14, goals: 0, origin: "熊本" },
+        { num: 21, pos: "MF", name: "豊田 歩", apps: 19, starts: 15, subs: 4, goals: 0, origin: "東京" },
+        { num: 24, pos: "MF", name: "山内 翔", apps: 6, starts: 6, subs: 0, goals: 0, origin: "京都" },
+        { num: 38, pos: "MF", name: "水巻 時飛", apps: 0, starts: 0, subs: 0, goals: 0, origin: "愛知" },
+        { num: 41, pos: "MF", name: "松岡 響祈", apps: 6, starts: 2, subs: 4, goals: 0, origin: "熊本" },
+        { num: 43, pos: "MF", name: "芳野 凱斗", apps: 11, starts: 0, subs: 11, goals: 1, origin: "福岡" },
+        { num: 47, pos: "MF", name: "伊澤 璃来", apps: 2, starts: 1, subs: 1, goals: 0, origin: "北海道" },
+        { num: 9, pos: "FW", name: "髙橋 利樹", apps: 20, starts: 18, subs: 2, goals: 2, origin: "埼玉" },
+        { num: 10, pos: "FW", name: "鈴木 大馳", apps: 8, starts: 3, subs: 5, goals: 4, origin: "愛知" },
+        { num: 11, pos: "FW", name: "塩浜 遼", apps: 18, starts: 16, subs: 2, goals: 2, origin: "滋賀" },
+        { num: 15, pos: "FW", name: "酒井 宣福", apps: 3, starts: 0, subs: 3, goals: 1, origin: "新潟" },
+        { num: 19, pos: "FW", name: "パク・ホミン", apps: 8, starts: 0, subs: 8, goals: 1, origin: "韓国" },
+        { num: 42, pos: "FW", name: "合戸 晴矢", apps: 11, starts: 0, subs: 11, goals: 3, origin: "福岡" }
+      ]
+    };
+
+    let state = structuredClone(SEASON_DATA);
+    let activePos = "ALL";
+    let searchQuery = "";
+    let sortField = "num";
+    let sortAsc = true;
+    let manualLiveOverride = null;
+
+    function formatTodayYmd() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}/${m}/${d}`;
+    }
+
+    function isScheduledMatchToday() {
+      const today = formatTodayYmd();
+      const candidates = [state.nextMatch, ...(state.upcoming || [])].filter(Boolean);
+      return candidates.some((m) => typeof m.date === "string" && m.date.includes(today));
+    }
+
+    function shouldShowLiveBanner() {
+      if (manualLiveOverride !== null) return manualLiveOverride;
+      return Boolean(state.liveMatch) || isScheduledMatchToday();
+    }
+
+    function normalizeLineupEntry(entry) {
+      const raw = typeof entry === "object" && entry !== null ? entry : { name: String(entry) };
+      const byNum = raw.num !== undefined && raw.num !== null
+        ? state.players.find((p) => Number(p.num) === Number(raw.num))
+        : null;
+      const byName = !byNum && raw.name
+        ? state.players.find((p) => p.name.replace(/\s+/g, "") === String(raw.name).replace(/\s+/g, ""))
+        : null;
+      const matched = byNum || byName || null;
+
+      return {
+        num: raw.num ?? matched?.num ?? "",
+        pos: (raw.pos || matched?.pos || "").toUpperCase(),
+        name: raw.name || matched?.name || "未登録選手"
+      };
+    }
+
+    function extractLineupData(lm) {
+      const src = lm.lineup || lm.tosuLineup || lm.clubLineup || null;
+      const rawStarters =
+        src?.starters ||
+        src?.startingXI ||
+        lm.starters ||
+        lm.startingXI ||
+        [];
+      const rawSubs =
+        src?.subs ||
+        src?.bench ||
+        lm.subs ||
+        lm.bench ||
+        [];
+
+      const starters = Array.isArray(rawStarters)
+        ? rawStarters.map(normalizeLineupEntry).filter((p) => p.name)
+        : [];
+      const subs = Array.isArray(rawSubs)
+        ? rawSubs.map(normalizeLineupEntry).filter((p) => p.name)
+        : [];
+
+      const formation = src?.formation || lm.formation || "";
+      const announced =
+        starters.length > 0 ||
+        Boolean(src?.announced ?? lm.lineupAnnounced ?? false);
+
+      return {
+        announced,
+        formation,
+        starters,
+        subs
+      };
+    }
+
+    function renderLineupHtml(lm) {
+      const { announced, formation, starters, subs } = extractLineupData(lm);
+      const badgeHtml = formation
+        ? `<span class="lineup-formation-badge">${formation}</span>`
+        : "";
+
+      if (!announced || starters.length === 0) {
+        return `
+          <div class="lineup-panel">
+            <div class="lineup-head">
+              <div class="lineup-title">👕 当日スタメン（サガン鳥栖）</div>
+              <span class="lineup-formation-badge">発表待ち</span>
+            </div>
+            <div class="lineup-pending">キックオフ前に発表される当日のスタメンが反映されます。</div>
+          </div>
+        `;
+      }
+
+      const startersHtml = starters.map((p) => {
+        const posClass = p.pos === "FW" ? "fw" : "";
+        const numText = p.num !== "" ? `#${p.num}` : "";
+        const posText = p.pos || "—";
+        return `
+          <div class="lineup-player">
+            <span class="lineup-pos ${posClass}">${posText}</span>
+            <span class="lineup-num">${numText}</span>
+            <span class="lineup-name">${p.name}</span>
+          </div>
+        `;
+      }).join("");
+
+      const subsHtml = subs.length > 0
+        ? `
+          <div class="lineup-subs">
+            <span class="lineup-subs-label">控え：</span>${subs.map((s) => `${s.num !== "" ? `#${s.num} ` : ""}${s.name}`).join("、")}
+          </div>
+        `
+        : "";
+
+      return `
+        <div class="lineup-panel">
+          <div class="lineup-head">
+            <div class="lineup-title">👕 当日スタメン（サガン鳥栖 · ${starters.length}名）</div>
+            ${badgeHtml}
+          </div>
+          <div class="lineup-grid">${startersHtml}</div>
+          ${subsHtml}
+        </div>
+      `;
+    }
+
+    function buildEffectiveLiveMatch() {
+      if (state.liveMatch) return state.liveMatch;
+      const base = state.nextMatch || state.prevMatch;
+      return {
+        sec: base.sec,
+        date: base.date,
+        home: base.home,
+        away: base.away,
+        hs: 0,
+        as: 0,
+        statusText: "MATCH DAY · 試合速報待機中",
+        clockText: base.date,
+        venue: base.venue,
+        lineup: null,
+        events: [
+          { min: "INFO", text: `${base.home} vs ${base.away}（${base.venue}）。最新速報JSONを更新するとリアルタイム表示・スタメンに反映されます。` }
+        ]
+      };
+    }
+
+    function getOutcome(m) {
+      const isHome = m.home === "サガン鳥栖";
+      const tosuScore = isHome ? m.hs : m.as;
+      const oppScore = isHome ? m.as : m.hs;
+      if (tosuScore > oppScore) return { code: "W", text: "WIN" };
+      if (tosuScore < oppScore) return { code: "L", text: "LOSE" };
+      return { code: "D", text: "DRAW" };
+    }
+
+    function getRankZone(rank) {
+      if (rank <= 2) {
+        return { rowClass: "zone-auto-promo", tagHtml: '<span class="club-tag auto">自動昇格圏</span>' };
+      }
+      if (rank <= 6) {
+        return { rowClass: "zone-po-promo", tagHtml: '<span class="club-tag po">PO圏</span>' };
+      }
+      if (rank >= 19) {
+        return { rowClass: "zone-relegation", tagHtml: '<span class="club-tag rel">降格圏</span>' };
+      }
+      return { rowClass: "", tagHtml: "" };
+    }
+
+    function renderLiveHero() {
+      const card = document.getElementById("live-match-card");
+      const btn = document.getElementById("btn-live-toggle");
+      const dot = document.getElementById("status-dot");
+      const show = shouldShowLiveBanner();
+
+      btn.classList.toggle("live-toggle-active", show);
+      dot.classList.toggle("live", show);
+
+      if (!show) {
+        card.classList.remove("active");
+        card.innerHTML = "";
+        return;
+      }
+
+      const lm = buildEffectiveLiveMatch();
+      const outcome = getOutcome(lm);
+      const lineupHtml = renderLineupHtml(lm);
+      const eventsHtml = (lm.events || []).map((ev) => `
+        <div class="live-event-item">
+          <span class="live-min">${ev.min}</span>
+          <span>${ev.text}</span>
+        </div>
+      `).join("");
+
+      card.classList.add("active");
+      card.innerHTML = `
+        <div class="live-top-bar">
+          <span class="live-pill">● 試合速報 · ${lm.sec || ""}</span>
+          <span class="live-clock">${lm.clockText || lm.date || ""}</span>
+        </div>
+        <div class="live-scoreboard">
+          <div class="live-team">${lm.home}</div>
+          <div class="live-score-box">
+            <div class="live-score">${lm.hs} - ${lm.as}</div>
+            <span class="live-state-tag res-${outcome.code}">${lm.statusText || outcome.text}</span>
+          </div>
+          <div class="live-team">${lm.away}</div>
+        </div>
+        <div class="live-meta">
+          <span>🗓 ${lm.date || ""}</span>
+          <span>🏟 ${lm.venue || ""}</span>
+        </div>
+        ${lineupHtml}
+        <div class="live-events">
+          <div class="live-events-title">⚡ 速報ログ・主な出来事</div>
+          ${eventsHtml || '<div class="live-event-item"><span>速報データ更新待ち</span></div>'}
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      renderLiveHero();
+      document.getElementById("round-badge").textContent = state.meta.roundLabel || "";
+
+      const tosu = state.standings.find((r) => r.club.includes("鳥栖"));
+      if (tosu) {
+        const gdStr = tosu.gd > 0 ? `+${tosu.gd}` : `${tosu.gd}`;
+        document.getElementById("team-kpi-grid").innerHTML = `
+          <div class="kpi-box primary-kpi"><div class="kpi-val">${tosu.rank}位</div><div class="kpi-lbl">現在順位</div></div>
+          <div class="kpi-box primary-kpi"><div class="kpi-val">${tosu.pts}</div><div class="kpi-lbl">勝点</div></div>
+          <div class="kpi-box"><div class="kpi-val">${tosu.w}-${tosu.d}-${tosu.l}</div><div class="kpi-lbl">勝-分-敗</div></div>
+          <div class="kpi-box"><div class="kpi-val">${tosu.gf}</div><div class="kpi-lbl">得点</div></div>
+          <div class="kpi-box"><div class="kpi-val">${gdStr}</div><div class="kpi-lbl">得失点</div></div>
+        `;
+      }
+
+      const prev = state.prevMatch;
+      const outcome = getOutcome(prev);
+      document.getElementById("prev-round-label").textContent = prev.sec;
+      document.getElementById("prev-match-box").innerHTML = `
+        <div class="result-banner">
+          <div class="res-team">${prev.home}</div>
+          <div class="res-score-wrap">
+            <div class="res-score">${prev.hs} - ${prev.as}</div>
+            <span class="res-badge res-${outcome.code}">${outcome.text}</span>
+          </div>
+          <div class="res-team">${prev.away}</div>
+        </div>
+        <div class="venue-line">
+          <span>🗓 ${prev.date}</span>
+          <span>🏟 ${prev.venue}</span>
+        </div>
+      `;
+
+      const mom = state.manOfTheMatch;
+      document.getElementById("mom-round-label").textContent = mom.sec;
+      document.getElementById("mom-box").innerHTML = `
+        <span class="mom-sec-pill">対象試合：${mom.matchLabel}</span>
+        <div class="mom-box">
+          <div class="mom-num">#${mom.num}</div>
+          <div class="mom-info">
+            <div class="mom-name">${mom.name}（${mom.pos}）</div>
+            <div class="mom-reason">${mom.reason}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("highlight-round-label").textContent = `${prev.sec} ハイライト`;
+      const ytId = prev.highlightYoutubeId || "_1Br3-NXe9w";
+      const iframe = document.getElementById("highlight-iframe");
+      const targetSrc = `https://www.youtube.com/embed/${ytId}`;
+      if (iframe.src !== targetSrc) {
+        iframe.src = targetSrc;
+      }
+      document.getElementById("highlight-ext-link").href = `https://www.youtube.com/watch?v=${ytId}`;
+
+      const next = state.nextMatch;
+      document.getElementById("next-round-pill").textContent = `NEXT · ${next.sec}`;
+      document.getElementById("next-match-box").innerHTML = `
+        <div class="next-teams">
+          <div class="next-team">${next.home}</div>
+          <div class="next-vs">VS</div>
+          <div class="next-team">${next.away}</div>
+        </div>
+        <div class="next-meta">
+          <span>🗓 ${next.date}</span>
+          <span>🏟 ${next.venue}</span>
+        </div>
+      `;
+    }
+
+    function renderStandings() {
+      document.getElementById("standings-round").textContent = state.meta.roundLabel || "";
+      const rowsHtml = state.standings.map((r) => {
+        const isTosu = r.club.includes("鳥栖");
+        const gd = r.gd > 0 ? `+${r.gd}` : `${r.gd}`;
+        const zone = getRankZone(r.rank);
+        const rowClasses = [zone.rowClass, isTosu ? "tosu-row" : ""].filter(Boolean).join(" ");
+        return `
+          <tr class="${rowClasses}">
+            <td><span class="rank-badge">${r.rank}</span></td>
+            <td class="col-club">${r.club}${zone.tagHtml}</td>
+            <td><strong>${r.pts}</strong></td>
+            <td>${r.played}</td>
+            <td>${r.w}</td>
+            <td>${r.d}</td>
+            <td>${r.l}</td>
+            <td>${r.gf}</td>
+            <td>${r.ga}</td>
+            <td>${gd}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("standings-table-wrap").innerHTML = `
+        <table class="standings">
+          <thead>
+            <tr>
+              <th>順</th>
+              <th class="col-club">クラブ（全20）</th>
+              <th>勝点</th>
+              <th>試</th>
+              <th>勝</th>
+              <th>分</th>
+              <th>敗</th>
+              <th>得</th>
+              <th>失</th>
+              <th>差</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function renderPlayerLeaders() {
+      const topScorer = [...state.players].sort((a, b) => b.goals - a.goals || b.apps - a.apps)[0];
+      const topApps = [...state.players].sort((a, b) => b.apps - a.apps || b.starts - a.starts)[0];
+
+      document.getElementById("player-leaders").innerHTML = `
+        <div class="leader-card">
+          <div>
+            <div class="leader-label">得点王</div>
+            <div class="leader-name">#${topScorer.num} ${topScorer.name}</div>
+          </div>
+          <div class="leader-val">${topScorer.goals}G</div>
+        </div>
+        <div class="leader-card">
+          <div>
+            <div class="leader-label">最多出場</div>
+            <div class="leader-name">#${topApps.num} ${topApps.name}</div>
+          </div>
+          <div class="leader-val">${topApps.apps}試</div>
+        </div>
+      `;
+    }
+
+    function renderPlayers() {
+      renderPlayerLeaders();
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = state.players.filter((p) => {
+        const posOk = activePos === "ALL" || p.pos === activePos;
+        if (!posOk) return false;
+        if (!q) return true;
+        return (
+          p.name.toLowerCase().includes(q) ||
+          String(p.num).includes(q) ||
+          p.pos.toLowerCase().includes(q) ||
+          p.origin.toLowerCase().includes(q)
+        );
+      });
+
+      const list = [...filtered].sort((a, b) => {
+        const diff = a[sortField] - b[sortField];
+        if (diff !== 0) return sortAsc ? diff : -diff;
+        return a.num - b.num;
+      });
+
+      document.getElementById("player-count-meta").textContent = `${list.length} / ${state.players.length}名`;
+
+      document.getElementById("player-cards-wrap").innerHTML = list.map((p) => {
+        const goalClass = p.goals > 0 ? "goal-active" : "";
+        return `
+          <div class="p-card">
+            <div class="p-card-top">
+              <div class="p-identity">
+                <span class="pos-tag ${p.pos.toLowerCase()}">${p.pos}</span>
+                <span class="p-num">#${p.num}</span>
+                <span class="p-name">${p.name}</span>
+              </div>
+              <span class="p-origin">${p.origin}</span>
+            </div>
+            <div class="p-metrics">
+              <div>
+                <div class="p-metric-val">${p.apps}</div>
+                <div class="p-metric-lbl">出場</div>
+              </div>
+              <div>
+                <div class="p-metric-val">${p.starts}</div>
+                <div class="p-metric-lbl">先発</div>
+              </div>
+              <div>
+                <div class="p-metric-val">${p.subs}</div>
+                <div class="p-metric-lbl">途中</div>
+              </div>
+              <div>
+                <div class="p-metric-val ${goalClass}">${p.goals}</div>
+                <div class="p-metric-lbl">得点</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function syncSortChips() {
+      document.querySelectorAll("#sort-chip-row .chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.sort === sortField);
+      });
+    }
+
+    function renderSchedule() {
+      const upcomingHtml = state.upcoming.map((m) => `
+        <div class="sched-item">
+          <div>
+            <div class="sched-sec">${m.sec} · ${m.date}</div>
+            <div class="sched-teams">${m.home} vs ${m.away}</div>
+            <div class="sched-venue">🏟 ${m.venue}</div>
+          </div>
+          <div class="sched-right" style="color: var(--sagan-blue-dark);">予定</div>
+        </div>
+      `).join("");
+
+      const resultsHtml = state.results.map((m) => `
+        <div class="sched-item">
+          <div>
+            <div class="sched-sec">${m.sec} · ${m.date}</div>
+            <div class="sched-teams">${m.home} vs ${m.away}</div>
+            <div class="sched-venue">🏟 ${m.venue}</div>
+          </div>
+          <div class="sched-right">${m.hs} - ${m.as}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("schedule-list-wrap").innerHTML = upcomingHtml + resultsHtml;
+    }
+
+    function renderAll() {
+      const now = new Date();
+      document.getElementById("synced-time").textContent =
+        `更新: ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      renderHome();
+      renderStandings();
+      renderPlayers();
+      renderSchedule();
+    }
+
+    async function loadLiveData(isManual = false) {
+      const btn = document.getElementById("btn-refresh");
+      if (isManual && btn) btn.textContent = "↻ 同期中...";
+      try {
+        const res = await fetch(`${LIVE_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("no_json");
+        const json = await res.json();
+        state = { ...SEASON_DATA, ...json, meta: { ...SEASON_DATA.meta, ...(json.meta || {}) } };
+      } catch (_) {
+        state = structuredClone(SEASON_DATA);
+      }
+      document.getElementById("data-source").textContent = state.meta.source;
+      renderAll();
+      if (isManual && btn) {
+        btn.textContent = "✓ 更新済";
+        setTimeout(() => { btn.textContent = "↻ 更新"; }, 1500);
+      }
+    }
+
+    document.getElementById("btn-live-toggle").addEventListener("click", () => {
+      const nextState = !shouldShowLiveBanner();
+      manualLiveOverride = nextState;
+      renderLiveHero();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.target;
+        document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === target));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll("#pos-filter-row .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#pos-filter-row .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activePos = chip.dataset.pos;
+        renderPlayers();
+      });
+    });
+
+    document.querySelectorAll("#sort-chip-row .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const nextField = chip.dataset.sort;
+        if (sortField === nextField) {
+          sortAsc = !sortAsc;
+        } else {
+          sortField = nextField;
+          sortAsc = nextField === "num";
+        }
+        syncSortChips();
+        renderPlayers();
+      });
+    });
+
+    document.getElementById("player-search").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderPlayers();
+    });
+
+    document.getElementById("btn-refresh").addEventListener("click", () => loadLiveData(true));
+    setInterval(() => loadLiveData(false), AUTO_REFRESH_MS);
+    loadLiveData(false);
+  </script>
+</body>
+</html>
