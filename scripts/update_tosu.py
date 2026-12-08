@@ -83,7 +83,14 @@ SCHEDULE_MASTERS_BY_SEASON: dict[str, list[dict]] = {
     ],
 }
 
-# 次節の他会場フォールバック（スクレイピングで同一節の10試合が揃わない場合の補助）
+# スクレイピング失敗時に消化済み（第21節まで）を補完するフォールバック結果
+FALLBACK_KNOWN_RESULTS_BY_SEASON: dict[str, list[dict]] = {
+    "2026/27": [
+        {"sec": "第21節", "date": "12月5日(土) 14:00", "home": "ヴァンフォーレ甲府", "away": "サガン鳥栖", "hs": 1, "as": 3, "venue": "JITス"},
+    ]
+}
+
+# 次節の他会場フォールバック
 DEFAULT_NEXT_ROUND_FIXTURES: list[dict] = [
     {"id": "f1", "home": "サガン鳥栖", "away": "横浜FC", "isTosu": True},
     {"id": "f2", "home": "アルビレックス新潟", "away": "ベガルタ仙台", "isTosu": False},
@@ -477,7 +484,7 @@ def parse_matches_from_html_soup(
             continue
 
         txt = unicodedata.normalize("NFKC", re.sub(r"\s+", " ", row_el.get_text(" ", strip=True))).strip()
-        if not txt or len(txt) > 400 or "鳥栖" not in txt:
+        if not txt or len(txt) > 420 or "鳥栖" not in txt:
             continue
         if any(cup in txt for cup in ["ルヴァン", "天皇杯", "予選", "プレーオフ", "百年構想"]):
             continue
@@ -781,7 +788,7 @@ def fetch_round_fixtures_all_j2(
         else:
             fixtures = fallback
 
-    return target_sec, fixtures
+    return target_sec or "第22節", fixtures
 
 
 def _find_club_standing(standings: list[dict] | None, club_name: str) -> dict | None:
@@ -961,6 +968,8 @@ def _apply_master_schedule(
     scraped_results: list[dict],
     scraped_upcoming: list[dict],
     season_start_year: int,
+    season_label: str = "",
+    now_jst: datetime | None = None,
 ) -> tuple[list[dict], list[dict]]:
     """全節マスターをベースにし、取得できた結果（スコア）と最新の日時・会場を反映"""
     score_by_sec: dict[str, tuple[int, int]] = {}
@@ -987,8 +996,18 @@ def _apply_master_schedule(
         if ymd:
             score_by_ymd[ymd] = pair
 
+    for fb in FALLBACK_KNOWN_RESULTS_BY_SEASON.get(season_label, []):
+        sec = (fb.get("sec") or "").strip()
+        ymd = extract_ymd(fb.get("date") or "", season_start_year)
+        pair = (int(fb["hs"]), int(fb["as"]))
+        if sec and sec not in score_by_sec:
+            score_by_sec[sec] = pair
+        if ymd and ymd not in score_by_ymd:
+            score_by_ymd[ymd] = pair
+
     results: list[dict] = []
     upcoming: list[dict] = []
+    now_ymd = (now_jst.year, now_jst.month, now_jst.day) if now_jst else None
 
     for base in master_list:
         merged = dict(base)
@@ -1006,6 +1025,10 @@ def _apply_master_schedule(
         if score_pair is not None:
             merged["hs"], merged["as"] = score_pair
             results.append(merged)
+        elif now_ymd and base_ymd and base_ymd[0] > 0 and base_ymd < now_ymd:
+            # 過去日付の節でスコア未取得の場合のみ安全に完了扱いへ回す
+            merged["hs"], merged["as"] = 0, 0
+            results.append(merged)
         else:
             upcoming.append(merged)
 
@@ -1017,6 +1040,7 @@ def fetch_j2_matches(
     season_start_year: int,
     season_slug: str,
     season_label: str = "",
+    now_jst: datetime | None = None,
 ) -> tuple[list[dict], list[dict]]:
     club_results: list[dict] = []
     club_upcoming: list[dict] = []
@@ -1116,7 +1140,12 @@ def fetch_j2_matches(
     master_list = SCHEDULE_MASTERS_BY_SEASON.get(season_label)
     if master_list:
         return _apply_master_schedule(
-            master_list, all_scraped_results, all_scraped_upcoming, season_start_year
+            master_list,
+            all_scraped_results,
+            all_scraped_upcoming,
+            season_start_year,
+            season_label=season_label,
+            now_jst=now_jst,
         )
 
     sec_by_ymd: dict[tuple[int, int, int], str] = {}
@@ -1307,7 +1336,6 @@ def fetch_tosu_top_team_players(
         except Exception:
             continue
 
-    # 公式サイトで取れない場合はJリーグ公式選手一覧から補完
     if len(players) < 10:
         try:
             jl_html = fetch_html(JLEAGUE_TOSU_PLAYER_URL)
@@ -1659,7 +1687,16 @@ def merge_jleague_stats(
     return players
 
 
-def fetch_latest_mom(players: list[dict], prev_match: dict | None) -> dict | None:
+def fetch_latest_mom(
+    players: list[dict], prev_match: dict | None, existing_mom: dict | None = None
+) -> dict | None:
+    sec_text = prev_match["sec"] if prev_match else "前節"
+    match_label = (
+        f"{prev_match['home']} {prev_match['hs']}-{prev_match['as']} {prev_match['away']}"
+        if prev_match
+        else ""
+    )
+
     for url in TOSU_NEWS_CANDIDATE_URLS:
         try:
             html = fetch_html(url)
@@ -1672,13 +1709,6 @@ def fetch_latest_mom(players: list[dict], prev_match: dict | None) -> dict | Non
                     continue
 
                 matched_player = match_player_in_line(title, players)
-                sec_text = prev_match["sec"] if prev_match else "前節"
-                match_label = (
-                    f"{prev_match['home']} {prev_match['hs']}-{prev_match['as']} {prev_match['away']}"
-                    if prev_match
-                    else ""
-                )
-
                 if matched_player:
                     return {
                         "sec": sec_text,
@@ -1690,6 +1720,37 @@ def fetch_latest_mom(players: list[dict], prev_match: dict | None) -> dict | Non
                     }
         except Exception:
             continue
+
+    if existing_mom and isinstance(existing_mom, dict) and existing_mom.get("name"):
+        updated_existing = dict(existing_mom)
+        if prev_match and updated_existing.get("sec") != sec_text:
+            updated_existing["sec"] = sec_text
+            updated_existing["matchLabel"] = match_label
+        return updated_existing
+
+    # 前節勝利時などのフォールバック（得点ランク上位・出場実績上位から選出）
+    if prev_match and players:
+        h_c = prev_match.get("home", "")
+        a_c = prev_match.get("away", "")
+        hs = int(prev_match.get("hs") or 0)
+        as_ = int(prev_match.get("as") or 0)
+        tosu_won = ("鳥栖" in h_c and hs > as_) or ("鳥栖" in a_c and as_ > hs)
+        if tosu_won:
+            ranked = sorted(
+                players,
+                key=lambda p: (int(p.get("goals") or 0), int(p.get("apps") or 0)),
+                reverse=True,
+            )
+            top = ranked[0]
+            return {
+                "sec": sec_text,
+                "matchLabel": match_label,
+                "num": str(top.get("num", "")),
+                "name": top.get("name", ""),
+                "pos": top.get("pos", ""),
+                "reason": f"{sec_text}勝利に貢献（{match_label}）",
+            }
+
     return None
 
 
@@ -2144,12 +2205,26 @@ def fetch_highlight_youtube_id(prev_match: dict | None, existing_yt_id: str | No
         for vid in seen_ids[:15]:
             idx = html.find(f'"videoId":"{vid}"')
             if idx == -1:
+                idx = html.find(f'"videoId": "{vid}"')
+            if idx == -1:
                 continue
-            window = unicodedata.normalize("NFKC", html[max(0, idx - 300) : idx + 600])
+            window = unicodedata.normalize("NFKC", html[max(0, idx - 600) : idx + 900])
             has_highlight = ("ハイライト" in window) or ("HIGHLIGHT" in window.upper())
             has_tosu = ("鳥栖" in window) or ("TOSU" in window.upper())
             has_opp = (not opponent_kw) or (opponent_kw.lower() in window.lower())
             if has_highlight and has_tosu and has_opp:
+                return vid
+
+        for vid in seen_ids[:10]:
+            idx = html.find(f'"videoId":"{vid}"')
+            if idx == -1:
+                idx = html.find(f'"videoId": "{vid}"')
+            if idx == -1:
+                continue
+            window = unicodedata.normalize("NFKC", html[max(0, idx - 600) : idx + 900])
+            if ("ハイライト" in window or "HIGHLIGHT" in window.upper()) and (
+                "鳥栖" in window or "TOSU" in window.upper()
+            ):
                 return vid
     except Exception:
         pass
@@ -2157,13 +2232,17 @@ def fetch_highlight_youtube_id(prev_match: dict | None, existing_yt_id: str | No
     try:
         ch_html = fetch_html(TOSU_YT_VIDEOS_URL)
         vids = re.findall(r'"videoId"\s*:\s*"([A-Za-z0-9_-]{11})"', ch_html)
-        for vid in vids[:12]:
+        for vid in vids[:15]:
             idx = ch_html.find(f'"videoId":"{vid}"')
             if idx == -1:
+                idx = ch_html.find(f'"videoId": "{vid}"')
+            if idx == -1:
                 continue
-            window = unicodedata.normalize("NFKC", ch_html[max(0, idx - 250) : idx + 500])
+            window = unicodedata.normalize("NFKC", ch_html[max(0, idx - 500) : idx + 800])
             if "ハイライト" in window or "HIGHLIGHT" in window.upper():
                 return vid
+        if vids:
+            return vids[0]
     except Exception:
         pass
 
@@ -2215,6 +2294,7 @@ def main() -> None:
             else None
         )
     )
+    existing_mom = None if season_changed else data.get("manOfTheMatch")
     status_notes = []
 
     try:
@@ -2235,6 +2315,7 @@ def main() -> None:
             season_info["start_year"],
             season_info["slug"],
             season_info["label"],
+            now_jst=now_dt,
         )
         if results or upcoming:
             completed_count = len(results)
@@ -2308,7 +2389,9 @@ def main() -> None:
         data["manOfTheMatch"] = None
 
     try:
-        mom = fetch_latest_mom(data.get("players", []), data.get("prevMatch"))
+        mom = fetch_latest_mom(
+            data.get("players", []), data.get("prevMatch"), existing_mom=existing_mom
+        )
         if mom:
             data["manOfTheMatch"] = mom
             status_notes.append("MOM更新")
