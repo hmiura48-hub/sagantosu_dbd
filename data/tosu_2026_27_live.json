@@ -2,7 +2,7 @@
   "meta": {
     "season": "2026/27",
     "roundLabel": "J2 開幕前",
-    "source": "初期データ（GitHub Actions または「↻ 更新」で最新同期）"
+    "source": "自動更新: 順位表(20クラブ) / J2(完了0・予定38) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / TOPICS更新（2026/12/09 00:19 JST）"
   },
   "liveMatch": null,
   "topics": {
@@ -27,12 +27,12 @@
     "date": "8月8日(土) 19:30",
     "home": "サガン鳥栖",
     "away": "ヴァンフォーレ甲府",
-    "venue": "駅スタ"
+    "venue": "駅前不動産スタジアム"
   },
   "nextRoundSec": "第1節",
   "nextRoundFixtures": [
     {
-      "id": "f1",
+      "id": "f_tosu",
       "home": "サガン鳥栖",
       "away": "ヴァンフォーレ甲府",
       "isTosu": true
@@ -88,42 +88,42 @@
     {
       "id": "f10",
       "home": "栃木シティ",
-      "away": "横浜FC",
+      "away": "ヴァンフォーレ甲府",
       "isTosu": false
     }
   ],
   "aiPredictions": {
-    "f1": {
+    "f_tosu": {
       "home": "サガン鳥栖",
       "away": "ヴァンフォーレ甲府",
       "choice": "home",
-      "hs": 1,
+      "hs": 2,
       "as": 0,
-      "reason": "サガン鳥栖がホーム優位で競り勝ち予想"
+      "reason": "サガン鳥栖の攻撃力・勝点指標が優位"
     },
     "f2": {
       "home": "アルビレックス新潟",
       "away": "ベガルタ仙台",
-      "choice": "draw",
-      "hs": 1,
+      "choice": "away",
+      "hs": 0,
       "as": 1,
-      "reason": "両チームの指標が拮抗しドロー予想"
+      "reason": "ベガルタ仙台がアウェイで優勢予想"
     },
     "f3": {
       "home": "カターレ富山",
       "away": "RB大宮アルディージャ",
-      "choice": "draw",
+      "choice": "home",
       "hs": 1,
-      "as": 1,
-      "reason": "両チームの指標が拮抗しドロー予想"
+      "as": 0,
+      "reason": "カターレ富山がホーム優位で競り勝ち予想"
     },
     "f4": {
       "home": "テゲバジャーロ宮崎",
       "away": "ジュビロ磐田",
-      "choice": "draw",
-      "hs": 1,
-      "as": 1,
-      "reason": "両チームの指標が拮抗しドロー予想"
+      "choice": "home",
+      "hs": 2,
+      "as": 0,
+      "reason": "テゲバジャーロ宮崎の攻撃力・勝点指標が優位"
     },
     "f5": {
       "home": "北海道コンサドーレ札幌",
@@ -136,18 +136,18 @@
     "f6": {
       "home": "いわきFC",
       "away": "徳島ヴォルティス",
-      "choice": "draw",
-      "hs": 1,
-      "as": 1,
-      "reason": "両チームの指標が拮抗しドロー予想"
+      "choice": "home",
+      "hs": 2,
+      "as": 0,
+      "reason": "いわきFCの攻撃力・勝点指標が優位"
     },
     "f7": {
       "home": "ブラウブリッツ秋田",
       "away": "大分トリニータ",
-      "choice": "draw",
+      "choice": "home",
       "hs": 1,
-      "as": 1,
-      "reason": "両チームの指標が拮抗しドロー予想"
+      "as": 0,
+      "reason": "ブラウブリッツ秋田がホーム優位で競り勝ち予想"
     },
     "f8": {
       "home": "モンテディオ山形",
@@ -160,25 +160,25 @@
     "f9": {
       "home": "ヴァンラーレ八戸",
       "away": "FC今治",
-      "choice": "draw",
+      "choice": "home",
       "hs": 1,
-      "as": 1,
-      "reason": "両チームの指標が拮抗しドロー予想"
+      "as": 0,
+      "reason": "ヴァンラーレ八戸がホーム優位で競り勝ち予想"
     },
     "f10": {
       "home": "栃木シティ",
-      "away": "横浜FC",
-      "choice": "draw",
-      "hs": 1,
-      "as": 1,
-      "reason": "両チームの指標が拮抗しドロー予想"
+      "away": "ヴァンフォーレ甲府",
+      "choice": "home",
+      "hs": 2,
+      "as": 0,
+      "reason": "栃木シティの攻撃力・勝点指標が優位"
     }
   },
   "aiPredictionsMeta": {
     "sourceType": "server_model",
     "sourceLabel": "J2スタッツAIモデル",
     "roundSec": "第1節",
-    "updatedAt": ""
+    "updatedAt": "2026/12/09 00:19 JST"
   },
   "upcoming": [
     {
@@ -186,112 +186,112 @@
       "date": "8月8日(土) 19:30",
       "home": "サガン鳥栖",
       "away": "ヴァンフォーレ甲府",
-      "venue": "駅スタ"
+      "venue": "駅前不動産スタジアム"
     },
     {
       "sec": "第2節",
       "date": "8月16日(日) 19:00",
       "home": "徳島ヴォルティス",
       "away": "サガン鳥栖",
-      "venue": "鳴門大塚"
+      "venue": "ポカリスエットスタジアム"
     },
     {
       "sec": "第3節",
       "date": "8月22日(土) 19:00",
       "home": "サガン鳥栖",
       "away": "栃木シティ",
-      "venue": "駅スタ"
+      "venue": "駅前不動産スタジアム"
     },
     {
       "sec": "第4節",
       "date": "8月29日(土) 19:00",
       "home": "横浜FC",
       "away": "サガン鳥栖",
-      "venue": "ニッパツ"
+      "venue": "ニッパツ三ツ沢球技場"
     },
     {
       "sec": "第5節",
       "date": "9月5日(土) 19:00",
       "home": "サガン鳥栖",
       "away": "テゲバジャーロ宮崎",
-      "venue": "駅スタ"
+      "venue": "駅前不動産スタジアム"
     },
     {
       "sec": "第6節",
       "date": "9月12日(土) 19:00",
       "home": "FC今治",
       "away": "サガン鳥栖",
-      "venue": "アシさと"
+      "venue": "アシックス里山スタジアム"
     },
     {
       "sec": "第7節",
       "date": "9月19日(土) 19:00",
       "home": "サガン鳥栖",
       "away": "いわきFC",
-      "venue": "駅スタ"
+      "venue": "駅前不動産スタジアム"
     },
     {
       "sec": "第8節",
       "date": "9月26日(土) 17:00",
       "home": "モンテディオ山形",
       "away": "サガン鳥栖",
-      "venue": "NDスタ"
+      "venue": "NDソフトスタジアム山形"
     },
     {
       "sec": "第9節",
       "date": "10月4日(日) 14:00",
       "home": "ブラウブリッツ秋田",
       "away": "サガン鳥栖",
-      "venue": "ソユスタ"
+      "venue": "ソユースタジアム"
     },
     {
       "sec": "第10節",
       "date": "10月10日(土) 14:00",
       "home": "サガン鳥栖",
       "away": "藤枝MYFC",
-      "venue": "駅スタ"
+      "venue": "駅前不動産スタジアム"
     },
     {
       "sec": "第11節",
       "date": "10月17日(土) 14:00",
       "home": "サガン鳥栖",
       "away": "RB大宮アルディージャ",
-      "venue": "駅スタ"
+      "venue": "駅前不動産スタジアム"
     },
     {
       "sec": "第12節",
       "date": "10月21日(水) 19:00",
       "home": "アルビレックス新潟",
       "away": "サガン鳥栖",
-      "venue": "デンカS"
+      "venue": "デンカビッグスワンスタジアム"
     },
     {
       "sec": "第13節",
       "date": "10月25日(日) 14:00",
       "home": "サガン鳥栖",
       "away": "ヴァンラーレ八戸",
-      "venue": "駅スタ"
+      "venue": "駅前不動産スタジアム"
     },
     {
       "sec": "第14節",
       "date": "10月31日(土) 14:00",
       "home": "ジュビロ磐田",
       "away": "サガン鳥栖",
-      "venue": "ヤマハ"
+      "venue": "ヤマハスタジアム"
     },
     {
       "sec": "第15節",
       "date": "11月3日(火) 14:00",
       "home": "湘南ベルマーレ",
       "away": "サガン鳥栖",
-      "venue": "レモンS"
+      "venue": "レモンガススタジアム平塚"
     },
     {
       "sec": "第16節",
       "date": "11月7日(土) 14:00",
       "home": "サガン鳥栖",
       "away": "カターレ富山",
-      "venue": "駅スタ"
+      "venue": "富山"
     },
     {
       "sec": "第17節",
@@ -305,14 +305,14 @@
       "date": "11月21日(土) 14:00",
       "home": "サガン鳥栖",
       "away": "ベガルタ仙台",
-      "venue": "駅スタ"
+      "venue": "駅前不動産スタジアム"
     },
     {
       "sec": "第19節",
       "date": "11月25日(水) 19:00",
       "home": "サガン鳥栖",
       "away": "大分トリニータ",
-      "venue": "駅スタ"
+      "venue": "駅前不動産スタジアム"
     },
     {
       "sec": "第20節",
@@ -449,6 +449,588 @@
     }
   ],
   "results": [],
-  "standings": [],
-  "players": []
+  "standings": [
+    {
+      "rank": 1,
+      "club": "アルビレックス新潟",
+      "pts": 44,
+      "played": 21,
+      "w": 14,
+      "d": 2,
+      "l": 5,
+      "gf": 34,
+      "ga": 30,
+      "gd": 4
+    },
+    {
+      "rank": 2,
+      "club": "ベガルタ仙台",
+      "pts": 40,
+      "played": 21,
+      "w": 12,
+      "d": 4,
+      "l": 5,
+      "gf": 40,
+      "ga": 19,
+      "gd": 21
+    },
+    {
+      "rank": 3,
+      "club": "カターレ富山",
+      "pts": 39,
+      "played": 21,
+      "w": 11,
+      "d": 6,
+      "l": 4,
+      "gf": 37,
+      "ga": 22,
+      "gd": 15
+    },
+    {
+      "rank": 4,
+      "club": "横浜FC",
+      "pts": 38,
+      "played": 21,
+      "w": 11,
+      "d": 5,
+      "l": 5,
+      "gf": 38,
+      "ga": 24,
+      "gd": 14
+    },
+    {
+      "rank": 5,
+      "club": "RB大宮アルディージャ",
+      "pts": 37,
+      "played": 21,
+      "w": 10,
+      "d": 7,
+      "l": 4,
+      "gf": 39,
+      "ga": 28,
+      "gd": 11
+    },
+    {
+      "rank": 6,
+      "club": "テゲバジャーロ宮崎",
+      "pts": 36,
+      "played": 21,
+      "w": 10,
+      "d": 6,
+      "l": 5,
+      "gf": 33,
+      "ga": 23,
+      "gd": 10
+    },
+    {
+      "rank": 7,
+      "club": "ジュビロ磐田",
+      "pts": 33,
+      "played": 21,
+      "w": 9,
+      "d": 6,
+      "l": 6,
+      "gf": 25,
+      "ga": 19,
+      "gd": 6
+    },
+    {
+      "rank": 8,
+      "club": "サガン鳥栖",
+      "pts": 33,
+      "played": 21,
+      "w": 10,
+      "d": 3,
+      "l": 8,
+      "gf": 28,
+      "ga": 23,
+      "gd": 5
+    },
+    {
+      "rank": 9,
+      "club": "北海道コンサドーレ札幌",
+      "pts": 32,
+      "played": 21,
+      "w": 10,
+      "d": 2,
+      "l": 9,
+      "gf": 28,
+      "ga": 26,
+      "gd": 2
+    },
+    {
+      "rank": 10,
+      "club": "湘南ベルマーレ",
+      "pts": 32,
+      "played": 21,
+      "w": 8,
+      "d": 8,
+      "l": 5,
+      "gf": 22,
+      "ga": 20,
+      "gd": 2
+    },
+    {
+      "rank": 11,
+      "club": "いわきFC",
+      "pts": 29,
+      "played": 21,
+      "w": 8,
+      "d": 5,
+      "l": 8,
+      "gf": 35,
+      "ga": 30,
+      "gd": 5
+    },
+    {
+      "rank": 12,
+      "club": "徳島ヴォルティス",
+      "pts": 27,
+      "played": 21,
+      "w": 8,
+      "d": 3,
+      "l": 10,
+      "gf": 21,
+      "ga": 24,
+      "gd": -3
+    },
+    {
+      "rank": 13,
+      "club": "ブラウブリッツ秋田",
+      "pts": 25,
+      "played": 21,
+      "w": 6,
+      "d": 7,
+      "l": 8,
+      "gf": 22,
+      "ga": 25,
+      "gd": -3
+    },
+    {
+      "rank": 14,
+      "club": "大分トリニータ",
+      "pts": 23,
+      "played": 20,
+      "w": 5,
+      "d": 8,
+      "l": 7,
+      "gf": 22,
+      "ga": 27,
+      "gd": -5
+    },
+    {
+      "rank": 15,
+      "club": "モンテディオ山形",
+      "pts": 23,
+      "played": 21,
+      "w": 7,
+      "d": 2,
+      "l": 12,
+      "gf": 20,
+      "ga": 27,
+      "gd": -7
+    },
+    {
+      "rank": 16,
+      "club": "藤枝MYFC",
+      "pts": 22,
+      "played": 21,
+      "w": 5,
+      "d": 7,
+      "l": 9,
+      "gf": 20,
+      "ga": 25,
+      "gd": -5
+    },
+    {
+      "rank": 17,
+      "club": "ヴァンラーレ八戸",
+      "pts": 21,
+      "played": 21,
+      "w": 6,
+      "d": 3,
+      "l": 12,
+      "gf": 17,
+      "ga": 32,
+      "gd": -15
+    },
+    {
+      "rank": 18,
+      "club": "FC今治",
+      "pts": 18,
+      "played": 20,
+      "w": 5,
+      "d": 3,
+      "l": 12,
+      "gf": 21,
+      "ga": 38,
+      "gd": -17
+    },
+    {
+      "rank": 19,
+      "club": "栃木シティ 栃木C",
+      "pts": 16,
+      "played": 21,
+      "w": 4,
+      "d": 4,
+      "l": 13,
+      "gf": 27,
+      "ga": 37,
+      "gd": -10
+    },
+    {
+      "rank": 20,
+      "club": "ヴァンフォーレ甲府",
+      "pts": 12,
+      "played": 21,
+      "w": 3,
+      "d": 3,
+      "l": 15,
+      "gf": 16,
+      "ga": 46,
+      "gd": -30
+    }
+  ],
+  "players": [
+    {
+      "num": 1,
+      "pos": "GK",
+      "name": "泉森 涼太",
+      "origin": "大阪府",
+      "apps": 11,
+      "starts": 11,
+      "subs": 0,
+      "goals": 0
+    },
+    {
+      "num": 2,
+      "pos": "MF",
+      "name": "松本 凪生",
+      "origin": "大阪府",
+      "apps": 6,
+      "starts": 2,
+      "subs": 4,
+      "goals": 0
+    },
+    {
+      "num": 3,
+      "pos": "DF",
+      "name": "神山 京右",
+      "origin": "神奈川県",
+      "apps": 1,
+      "starts": 0,
+      "subs": 1,
+      "goals": 0
+    },
+    {
+      "num": 4,
+      "pos": "DF",
+      "name": "今津 佑太",
+      "origin": "山梨県",
+      "apps": 7,
+      "starts": 2,
+      "subs": 5,
+      "goals": 0
+    },
+    {
+      "num": 5,
+      "pos": "DF",
+      "name": "長澤 シヴァタファリ",
+      "origin": "東京都",
+      "apps": 20,
+      "starts": 15,
+      "subs": 5,
+      "goals": 0
+    },
+    {
+      "num": 6,
+      "pos": "MF",
+      "name": "櫻井 辰徳",
+      "origin": "埼玉県",
+      "apps": 14,
+      "starts": 13,
+      "subs": 1,
+      "goals": 1
+    },
+    {
+      "num": 7,
+      "pos": "MF",
+      "name": "坂本 亘基",
+      "origin": "熊本県",
+      "apps": 13,
+      "starts": 11,
+      "subs": 2,
+      "goals": 1
+    },
+    {
+      "num": 8,
+      "pos": "MF",
+      "name": "楢原 慶輝",
+      "origin": "福岡県",
+      "apps": 0,
+      "starts": 0,
+      "subs": 0,
+      "goals": 0
+    },
+    {
+      "num": 9,
+      "pos": "FW",
+      "name": "髙橋 利樹",
+      "origin": "埼玉県",
+      "apps": 21,
+      "starts": 19,
+      "subs": 2,
+      "goals": 5
+    },
+    {
+      "num": 10,
+      "pos": "FW",
+      "name": "鈴木 大馳",
+      "origin": "愛知県",
+      "apps": 9,
+      "starts": 4,
+      "subs": 5,
+      "goals": 4
+    },
+    {
+      "num": 11,
+      "pos": "FW",
+      "name": "塩浜 遼",
+      "origin": "滋賀県",
+      "apps": 19,
+      "starts": 17,
+      "subs": 2,
+      "goals": 2
+    },
+    {
+      "num": 12,
+      "pos": "GK",
+      "name": "松原 颯汰",
+      "origin": "大阪府",
+      "apps": 10,
+      "starts": 10,
+      "subs": 0,
+      "goals": 0
+    },
+    {
+      "num": 13,
+      "pos": "MF",
+      "name": "城定 幹大",
+      "origin": "埼玉県",
+      "apps": 6,
+      "starts": 0,
+      "subs": 6,
+      "goals": 0
+    },
+    {
+      "num": 14,
+      "pos": "MF",
+      "name": "堺屋 佳介",
+      "origin": "福岡県",
+      "apps": 0,
+      "starts": 0,
+      "subs": 0,
+      "goals": 0
+    },
+    {
+      "num": 15,
+      "pos": "FW",
+      "name": "酒井 宣福",
+      "origin": "新潟県",
+      "apps": 3,
+      "starts": 0,
+      "subs": 3,
+      "goals": 1
+    },
+    {
+      "num": 16,
+      "pos": "MF",
+      "name": "西澤 健太",
+      "origin": "静岡県",
+      "apps": 21,
+      "starts": 18,
+      "subs": 3,
+      "goals": 0
+    },
+    {
+      "num": 18,
+      "pos": "MF",
+      "name": "理吾",
+      "origin": "兵庫県",
+      "apps": 18,
+      "starts": 13,
+      "subs": 5,
+      "goals": 1
+    },
+    {
+      "num": 19,
+      "pos": "FW",
+      "name": "パク ホミン",
+      "origin": "大韓民国",
+      "apps": 8,
+      "starts": 0,
+      "subs": 8,
+      "goals": 1
+    },
+    {
+      "num": 20,
+      "pos": "MF",
+      "name": "中原 輝",
+      "origin": "熊本県",
+      "apps": 18,
+      "starts": 4,
+      "subs": 14,
+      "goals": 0
+    },
+    {
+      "num": 21,
+      "pos": "MF",
+      "name": "豊田 歩",
+      "origin": "東京都",
+      "apps": 20,
+      "starts": 16,
+      "subs": 4,
+      "goals": 0
+    },
+    {
+      "num": 24,
+      "pos": "MF",
+      "name": "山内 翔",
+      "origin": "京都府",
+      "apps": 6,
+      "starts": 6,
+      "subs": 0,
+      "goals": 0
+    },
+    {
+      "num": 26,
+      "pos": "DF",
+      "name": "安藤 寿岐",
+      "origin": "佐賀県",
+      "apps": 13,
+      "starts": 12,
+      "subs": 1,
+      "goals": 0
+    },
+    {
+      "num": 28,
+      "pos": "DF",
+      "name": "真那斗",
+      "origin": "静岡県",
+      "apps": 21,
+      "starts": 21,
+      "subs": 0,
+      "goals": 4
+    },
+    {
+      "num": 31,
+      "pos": "GK",
+      "name": "藤嶋 栄介",
+      "origin": "熊本県",
+      "apps": 0,
+      "starts": 0,
+      "subs": 0,
+      "goals": 0
+    },
+    {
+      "num": 33,
+      "pos": "DF",
+      "name": "小川 大空",
+      "origin": "大阪府",
+      "apps": 7,
+      "starts": 7,
+      "subs": 0,
+      "goals": 0
+    },
+    {
+      "num": 37,
+      "pos": "DF",
+      "name": "森下 怜哉",
+      "origin": "大阪府",
+      "apps": 8,
+      "starts": 8,
+      "subs": 0,
+      "goals": 2
+    },
+    {
+      "num": 38,
+      "pos": "MF",
+      "name": "水巻 時飛",
+      "origin": "愛知県",
+      "apps": 0,
+      "starts": 0,
+      "subs": 0,
+      "goals": 0
+    },
+    {
+      "num": 41,
+      "pos": "MF",
+      "name": "松岡 響祈",
+      "origin": "熊本県",
+      "apps": 7,
+      "starts": 2,
+      "subs": 5,
+      "goals": 0
+    },
+    {
+      "num": 42,
+      "pos": "FW",
+      "name": "合戸 晴矢",
+      "origin": "福岡県",
+      "apps": 12,
+      "starts": 0,
+      "subs": 12,
+      "goals": 3
+    },
+    {
+      "num": 43,
+      "pos": "MF",
+      "name": "芳野 凱斗",
+      "origin": "福岡県",
+      "apps": 11,
+      "starts": 0,
+      "subs": 11,
+      "goals": 1
+    },
+    {
+      "num": 44,
+      "pos": "DF",
+      "name": "阿部 海大",
+      "origin": "大分県",
+      "apps": 20,
+      "starts": 19,
+      "subs": 1,
+      "goals": 1
+    },
+    {
+      "num": 46,
+      "pos": "GK",
+      "name": "エジケ 唯吹ヴィンセントジュニア",
+      "origin": "福岡県",
+      "apps": 0,
+      "starts": 0,
+      "subs": 0,
+      "goals": 0
+    },
+    {
+      "num": 47,
+      "pos": "MF",
+      "name": "伊澤 璃来",
+      "origin": "北海道",
+      "apps": 2,
+      "starts": 1,
+      "subs": 1,
+      "goals": 0
+    },
+    {
+      "num": 76,
+      "pos": "DF",
+      "name": "磯谷 駿",
+      "origin": "山口県",
+      "apps": 0,
+      "starts": 0,
+      "subs": 0,
+      "goals": 0
+    }
+  ]
 }
