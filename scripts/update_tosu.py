@@ -104,8 +104,10 @@ DEFAULT_NEXT_ROUND_FIXTURES: list[dict] = [
     {"id": "f10", "home": "栃木シティ", "away": "ヴァンフォーレ甲府", "isTosu": False},
 ]
 
-KNOWN_PLAYERS_BY_NUM: dict[int, tuple[str, str, str]] = {
-    28: ("吉田 真那斗", "DF", "静岡県"),
+# 選手名抽出が「生年月日・都道府県・空文字」等の誤抽出になった場合のみの緊急救済
+# ※ 移籍・背番号変更時は最新の取得結果が優先されるよう、誤抽出補正のみに使用
+EMERGENCY_NAME_RECOVERY_BY_NUM: dict[int, str] = {
+    28: "吉田 真那斗",
 }
 
 PREFECTURES = (
@@ -669,7 +671,8 @@ def _extract_fixture_pairs_from_soup(
                 continue
             if strict_section and not m_sec:
                 page_h = unicodedata.normalize(
-                    "NFKC", " ".join(h.get_text(" ", strip=True) for h in soup.select("h1, h2, .sectionTitle"))
+                    "NFKC",
+                    " ".join(h.get_text(" ", strip=True) for h in soup.select("h1, h2, .sectionTitle")),
                 )
                 if f"第{target_sec_num}節" not in page_h:
                     continue
@@ -814,7 +817,7 @@ def fetch_round_fixtures_all_j2(
         else:
             fixtures = fallback
 
-    return target_sec or "第22節", fixtures
+    return target_sec or "第1節", fixtures
 
 
 def _find_club_standing(standings: list[dict] | None, club_name: str) -> dict | None:
@@ -1288,8 +1291,8 @@ def _sanitize_player_name(num: int, candidate: str, fallback: str = "") -> str:
     if fb and not _is_invalid_player_name(fb):
         return fb
 
-    if num in KNOWN_PLAYERS_BY_NUM:
-        return KNOWN_PLAYERS_BY_NUM[num][0]
+    if num in EMERGENCY_NAME_RECOVERY_BY_NUM:
+        return EMERGENCY_NAME_RECOVERY_BY_NUM[num]
 
     return cand
 
@@ -1332,21 +1335,19 @@ def _extract_player_name_from_texts(anchor_txt: str, card_txt: str, num: int) ->
 
 
 def fetch_tosu_top_team_players(
-    team_url: str, existing_players: list[dict] | None = None
+    team_url: str,
+    existing_players: list[dict] | None = None,
+    season_changed: bool = False,
 ) -> list[dict]:
     existing_origin_by_name: dict[str, str] = {}
-    existing_valid_by_num: dict[int, dict] = {}
-    if existing_players:
+    if existing_players and not season_changed:
         for ep in existing_players:
             if not isinstance(ep, dict):
                 continue
             ep_name = (ep.get("name") or "").strip()
-            ep_num = to_int(str(ep.get("num", "")), default=-1)
             if ep_name and not _is_invalid_player_name(ep_name):
                 if ep.get("origin") and not is_date_like_text(str(ep.get("origin"))):
                     existing_origin_by_name[normalize_name(ep_name)] = str(ep["origin"])
-                if 1 <= ep_num <= 99:
-                    existing_valid_by_num[ep_num] = ep
 
     jleague_by_num: dict[int, tuple[str, str]] = {}
     try:
@@ -1433,23 +1434,12 @@ def fetch_tosu_top_team_players(
                     if (jl_entry and not _is_invalid_player_name(jl_entry[0]))
                     else ""
                 )
-                prev_valid_name = (
-                    existing_valid_by_num[num]["name"]
-                    if (
-                        num in existing_valid_by_num
-                        and not _is_invalid_player_name(existing_valid_by_num[num]["name"])
-                    )
-                    else ""
-                )
-                known_name = KNOWN_PLAYERS_BY_NUM[num][0] if num in KNOWN_PLAYERS_BY_NUM else ""
 
                 pos = detect_pos(card_txt) or (jl_entry[1] if jl_entry else None)
                 if not pos:
                     prev_h = a.find_previous(["h2", "h3", "h4"])
                     if prev_h:
                         pos = detect_pos(prev_h.get_text(" ", strip=True))
-                if not pos and num in KNOWN_PLAYERS_BY_NUM:
-                    pos = KNOWN_PLAYERS_BY_NUM[num][1]
                 pos = pos or "MF"
 
                 extracted_name = _extract_player_name_from_texts(anchor_txt, card_txt, num)
@@ -1459,26 +1449,21 @@ def fetch_tosu_top_team_players(
                     or re.search(r"[吉𠮷]", f"{anchor_txt} {card_txt}")
                 )
 
-                preferred_fallback = known_name or jl_name or prev_valid_name
-                if preferred_fallback and (
+                if jl_name and (
                     not extracted_name
                     or _is_invalid_player_name(extracted_name)
                     or has_yoshida_glyph
                     or (" " not in extracted_name and "　" not in extracted_name and len(extracted_name) <= 4)
                 ):
-                    name = _sanitize_player_name(num, preferred_fallback, jl_name or prev_valid_name)
+                    name = _sanitize_player_name(num, jl_name)
                 else:
-                    name = _sanitize_player_name(num, extracted_name, preferred_fallback)
+                    name = _sanitize_player_name(num, extracted_name, jl_name)
 
                 if not name or _is_invalid_player_name(name):
                     continue
 
                 seen_urls.add(abs_url)
-                origin = (
-                    existing_origin_by_name.get(normalize_name(name))
-                    or extract_origin_from_detail(abs_url)
-                    or (KNOWN_PLAYERS_BY_NUM[num][2] if num in KNOWN_PLAYERS_BY_NUM else "")
-                )
+                origin = existing_origin_by_name.get(normalize_name(name)) or extract_origin_from_detail(abs_url)
 
                 players_by_num[num] = {
                     "num": num,
@@ -1503,28 +1488,12 @@ def fetch_tosu_top_team_players(
                     "num": num_c,
                     "pos": pos_c,
                     "name": clean_n,
-                    "origin": existing_origin_by_name.get(
-                        normalize_name(clean_n),
-                        KNOWN_PLAYERS_BY_NUM[num_c][2] if num_c in KNOWN_PLAYERS_BY_NUM else "",
-                    ),
+                    "origin": existing_origin_by_name.get(normalize_name(clean_n), ""),
                     "apps": 0,
                     "starts": 0,
                     "subs": 0,
                     "goals": 0,
                 }
-
-    for num_k, (k_name, k_pos, k_origin) in KNOWN_PLAYERS_BY_NUM.items():
-        if num_k not in players_by_num:
-            players_by_num[num_k] = {
-                "num": num_k,
-                "pos": k_pos,
-                "name": k_name,
-                "origin": k_origin,
-                "apps": 0,
-                "starts": 0,
-                "subs": 0,
-                "goals": 0,
-            }
 
     return [players_by_num[n] for n in sorted(players_by_num)]
 
@@ -1771,7 +1740,7 @@ def merge_jleague_stats(
     existing_by_key: dict[str, dict] = {}
     if existing_players and not season_changed:
         for ep in existing_players:
-            if isinstance(ep, dict) and ep.get("name"):
+            if isinstance(ep, dict) and ep.get("name") and not _is_invalid_player_name(ep["name"]):
                 existing_by_key[normalize_name(ep["name"])] = ep
 
     jl_table = fetch_jleague_player_table_stats(players)
@@ -1780,7 +1749,7 @@ def merge_jleague_stats(
 
     for p in players:
         key = normalize_name(p["name"])
-        prev_ep = existing_by_key.get(key)
+        prev_ep = existing_by_key.get(key) if not season_changed else None
         jl_stat = jl_table.get(key)
         flab_stat = flab_table.get(key)
         h_stat = hist_stats.get(key)
@@ -1826,7 +1795,7 @@ def merge_jleague_stats(
             p["goals"] = max(flab_goals, jl_goals)
             continue
 
-        if prev_ep:
+        if prev_ep and not season_changed:
             apps = to_int(str(prev_ep.get("apps", 0)), 0)
             starts = min(apps, to_int(str(prev_ep.get("starts", 0)), 0))
             subs = max(0, apps - starts)
@@ -1834,12 +1803,20 @@ def merge_jleague_stats(
             p["starts"] = starts
             p["subs"] = subs
             p["goals"] = prev_goals
+        else:
+            p["apps"] = 0
+            p["starts"] = 0
+            p["subs"] = 0
+            p["goals"] = 0
 
     return players
 
 
 def fetch_latest_mom(
-    players: list[dict], prev_match: dict | None, existing_mom: dict | None = None
+    players: list[dict],
+    prev_match: dict | None,
+    existing_mom: dict | None = None,
+    season_changed: bool = False,
 ) -> dict | None:
     sec_text = prev_match["sec"] if prev_match else "前節"
     match_label = (
@@ -1872,7 +1849,7 @@ def fetch_latest_mom(
         except Exception:
             continue
 
-    if existing_mom and isinstance(existing_mom, dict) and existing_mom.get("name"):
+    if not season_changed and existing_mom and isinstance(existing_mom, dict) and existing_mom.get("name"):
         updated_existing = dict(existing_mom)
         if prev_match and updated_existing.get("sec") != sec_text:
             updated_existing["sec"] = sec_text
@@ -2419,19 +2396,6 @@ def main() -> None:
     season_changed = bool(prev_season and prev_season != season_info["label"])
     data["meta"]["season"] = season_info["label"]
 
-    if season_changed:
-        data["results"] = []
-        data["upcoming"] = []
-        data["prevMatch"] = None
-        data["nextMatch"] = None
-        data["nextRoundSec"] = ""
-        data["nextRoundFixtures"] = []
-        data["aiPredictions"] = {}
-        data["aiPredictionsMeta"] = {}
-        data["manOfTheMatch"] = None
-        data["players"] = []
-        data["meta"]["roundLabel"] = f"{season_info['label']} 開幕前"
-
     existing_players = [] if season_changed else (
         data.get("players") if isinstance(data.get("players"), list) else []
     )
@@ -2446,6 +2410,12 @@ def main() -> None:
     )
     existing_mom = None if season_changed else data.get("manOfTheMatch")
     status_notes = []
+
+    if season_changed:
+        data["manOfTheMatch"] = None
+        data["highlight"] = {}
+        data["meta"]["roundLabel"] = f"{season_info['label']} 開幕準備中"
+        status_notes.append(f"新シーズン({season_info['label']})切替")
 
     try:
         fetched_standings = fetch_j2_standings()
@@ -2474,6 +2444,10 @@ def main() -> None:
                 data["results"] = results_desc
                 data["prevMatch"] = results_desc[0]
                 data["meta"]["roundLabel"] = f"J2 {results_desc[0]['sec']}終了時点"
+            elif season_changed:
+                data["results"] = []
+                data["prevMatch"] = None
+                data["meta"]["roundLabel"] = f"{season_info['label']} 開幕前"
 
             if upcoming:
                 data["upcoming"] = upcoming
@@ -2482,6 +2456,12 @@ def main() -> None:
                 data["upcoming"] = []
                 data["nextMatch"] = None
             status_notes.append(f"J2(完了{len(results)}・予定{len(upcoming)})")
+        elif season_changed:
+            data["results"] = []
+            data["upcoming"] = []
+            data["prevMatch"] = None
+            data["nextMatch"] = None
+            status_notes.append(f"{season_info['label']}日程待ち")
     except Exception:
         status_notes.append("J2日程エラー")
 
@@ -2497,11 +2477,15 @@ def main() -> None:
             status_notes.append(f"次節カード({len(round_fixtures)}試合)")
     except Exception:
         if not data.get("nextRoundFixtures"):
-            data["nextRoundSec"] = (data.get("nextMatch") or {}).get("sec", "第22節")
+            data["nextRoundSec"] = (data.get("nextMatch") or {}).get("sec", "第1節")
             data["nextRoundFixtures"] = [dict(item) for item in DEFAULT_NEXT_ROUND_FIXTURES]
 
     try:
-        players = fetch_tosu_top_team_players(TOSU_TEAM_PLAYER_URL, existing_players)
+        players = fetch_tosu_top_team_players(
+            TOSU_TEAM_PLAYER_URL,
+            existing_players,
+            season_changed=season_changed,
+        )
         if len(players) >= 10:
             players = merge_jleague_stats(
                 players,
@@ -2540,7 +2524,10 @@ def main() -> None:
 
     try:
         mom = fetch_latest_mom(
-            data.get("players", []), data.get("prevMatch"), existing_mom=existing_mom
+            data.get("players", []),
+            data.get("prevMatch"),
+            existing_mom=existing_mom,
+            season_changed=season_changed,
         )
         if mom:
             data["manOfTheMatch"] = mom
