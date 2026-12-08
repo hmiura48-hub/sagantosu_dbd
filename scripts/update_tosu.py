@@ -1279,7 +1279,7 @@ def fetch_tosu_top_team_players(
             if isinstance(ep, dict) and ep.get("name") and ep.get("origin"):
                 existing_origin_by_name[normalize_name(ep["name"])] = ep["origin"]
 
-    jleague_name_by_num: dict[int, tuple[str, str]] = {}
+    jleague_by_num: dict[int, tuple[str, str]] = {}
     try:
         jl_html = fetch_html(JLEAGUE_TOSU_PLAYER_URL)
         if is_valid_page_html(jl_html):
@@ -1295,17 +1295,16 @@ def fetch_tosu_top_team_players(
                 pos_c = detect_pos(" ".join(cells[:3]))
                 if not (1 <= num_c <= 99) or not pos_c:
                     continue
-                for c in cells[1:4]:
+                for c in cells[1:5]:
                     if not re.fullmatch(r"\d+", c) and detect_pos(c) is None and len(c) >= 2:
                         clean_n = re.sub(r"\s+", " ", c).strip()
-                        jleague_name_by_num[num_c] = (clean_n, pos_c)
+                        jleague_by_num[num_c] = (clean_n, pos_c)
                         break
     except Exception:
         pass
 
-    players: list[dict] = []
+    players_by_num: dict[int, dict] = {}
     seen_urls: set[str] = set()
-    seen_nums: set[int] = set()
 
     for url in (team_url, TOSU_TEAM_PLAYER_URL):
         try:
@@ -1344,71 +1343,67 @@ def fetch_tosu_top_team_players(
                 if is_rental_player(a, card_txt):
                     continue
 
-                pos = detect_pos(card_txt)
+                num_m = re.search(r"\b(\d{1,2})\b", card_txt)
+                if not num_m:
+                    continue
+                num = int(num_m.group(1))
+                if not (1 <= num <= 99):
+                    continue
+
+                jl_entry = jleague_by_num.get(num)
+                pos = detect_pos(card_txt) or (jl_entry[1] if jl_entry else None)
                 if not pos:
                     prev_h = a.find_previous(["h2", "h3", "h4"])
                     if prev_h:
                         pos = detect_pos(prev_h.get_text(" ", strip=True))
                 pos = pos or "MF"
 
-                num_m = re.search(r"\b(\d{1,2})\b", card_txt)
-                if not num_m:
-                    continue
-                num = int(num_m.group(1))
-                if not (1 <= num <= 99) or num in seen_nums:
-                    continue
+                extracted_name = _extract_player_name_from_texts(anchor_txt, card_txt, num)
 
-                name = _extract_player_name_from_texts(anchor_txt, card_txt, num)
-                jl_entry = jleague_name_by_num.get(num)
-                if jl_entry and (not name or len(name) <= 2 or name in {"ヒョン", "吉田"}):
+                if jl_entry and (
+                    not extracted_name
+                    or "吉田" in extracted_name
+                    or (" " not in extracted_name and "　" not in extracted_name and len(extracted_name) <= 4)
+                ):
                     name = jl_entry[0]
-                    if not detect_pos(card_txt):
-                        pos = jl_entry[1]
+                else:
+                    name = extracted_name or (jl_entry[0] if jl_entry else "")
 
                 if not name or len(name) < 2 or name in {"サガン鳥栖", "選手一覧", "プロフィール"}:
                     continue
 
                 seen_urls.add(abs_url)
-                seen_nums.add(num)
-
                 origin = existing_origin_by_name.get(normalize_name(name)) or extract_origin_from_detail(abs_url)
 
-                players.append(
-                    {
-                        "num": num,
-                        "pos": pos,
-                        "name": name,
-                        "origin": origin,
-                        "apps": 0,
-                        "starts": 0,
-                        "subs": 0,
-                        "goals": 0,
-                    }
-                )
-            if len(players) >= 10:
-                break
-        except Exception:
-            continue
-
-    if len(players) < 10:
-        for num_c, (raw_name, pos_c) in sorted(jleague_name_by_num.items()):
-            if num_c in seen_nums:
-                continue
-            seen_nums.add(num_c)
-            players.append(
-                {
-                    "num": num_c,
-                    "pos": pos_c,
-                    "name": raw_name,
-                    "origin": existing_origin_by_name.get(normalize_name(raw_name), ""),
+                players_by_num[num] = {
+                    "num": num,
+                    "pos": pos,
+                    "name": name,
+                    "origin": origin,
                     "apps": 0,
                     "starts": 0,
                     "subs": 0,
                     "goals": 0,
                 }
-            )
+            if len(players_by_num) >= 10:
+                break
+        except Exception:
+            continue
 
-    return sorted(players, key=lambda x: x["num"])
+    for num_c, (raw_name, pos_c) in sorted(jleague_by_num.items()):
+        if num_c not in players_by_num:
+            players_by_num[num_c] = {
+                "num": num_c,
+                "pos": pos_c,
+                "name": raw_name,
+                "origin": existing_origin_by_name.get(normalize_name(raw_name), ""),
+                "apps": 0,
+                "starts": 0,
+                "subs": 0,
+                "goals": 0,
+            }
+
+    return [players_by_num[n] for n in sorted(players_by_num)]
 
 
 def match_player_in_line(line_text: str, players: list[dict]) -> dict | None:
