@@ -242,7 +242,8 @@ def to_int(text: str, default: int = 0) -> int:
 def normalize_name(name: str) -> str:
     s = unicodedata.normalize("NFKC", name or "")
     s = (
-        s.replace("﨑", "崎")
+        s.replace("𠮷", "吉")
+        .replace("﨑", "崎")
         .replace("髙", "高")
         .replace("濱", "浜")
         .replace("邊", "辺")
@@ -1237,7 +1238,7 @@ def extract_origin_from_detail(detail_url: str) -> str:
 def _extract_player_name_from_texts(anchor_txt: str, card_txt: str, num: int) -> str:
     """リンク文言やカード文言からフルネーム（姓＋名）を優先抽出する"""
     for raw in (anchor_txt or "", card_txt or ""):
-        work = unicodedata.normalize("NFKC", raw)
+        work = unicodedata.normalize("NFKC", raw).replace("𠮷", "吉")
         work = re.sub(rf"(?<!\d){num}(?!\d)", " ", work)
         work = re.sub(r"\b(?:GK|DF|MF|FW)\b", " ", work, flags=re.IGNORECASE)
         work = re.sub(rf"\b(?:{PREFECTURES})\b", " ", work)
@@ -1250,7 +1251,7 @@ def _extract_player_name_from_texts(anchor_txt: str, card_txt: str, num: int) ->
         work = re.sub(r"\s+", " ", work).strip()
 
         m_full = re.search(
-            r"([一-龠々ヶー﨑髙濱邊邉ぁ-んァ-ヶ・]{1,10}(?:\s+[一-龠々ヶー﨑髙濱邊邉ぁ-んァ-ヶ・]{1,12}){1,3})",
+            r"([一-龠々ヶー𠮷﨑髙濱邊邉ぁ-んァ-ヶ・]{1,10}(?:\s+[一-龠々ヶー𠮷﨑髙濱邊邉ぁ-んァ-ヶ・]{1,12}){1,3})",
             work,
         )
         if m_full:
@@ -1259,7 +1260,7 @@ def _extract_player_name_from_texts(anchor_txt: str, card_txt: str, num: int) ->
                 return cand
 
         m_single = re.search(
-            r"([一-龠々ヶー﨑髙濱邊邉ぁ-んァ-ヶ・]{2,14})",
+            r"([一-龠々ヶー𠮷﨑髙濱邊邉ぁ-んァ-ヶ・]{2,14})",
             work,
         )
         if m_single:
@@ -1295,7 +1296,7 @@ def fetch_tosu_top_team_players(
                 pos_c = detect_pos(" ".join(cells[:3]))
                 if not (1 <= num_c <= 99) or not pos_c:
                     continue
-                for c in cells[1:5]:
+                for c in cells[1:6]:
                     if not re.fullmatch(r"\d+", c) and detect_pos(c) is None and len(c) >= 2:
                         clean_n = re.sub(r"\s+", " ", c).strip()
                         jleague_by_num[num_c] = (clean_n, pos_c)
@@ -1360,9 +1361,14 @@ def fetch_tosu_top_team_players(
 
                 extracted_name = _extract_player_name_from_texts(anchor_txt, card_txt, num)
 
+                has_yoshida_glyph = bool(
+                    re.search(r"[吉𠮷]", extracted_name or "")
+                    or re.search(r"[吉𠮷]", f"{anchor_txt} {card_txt}")
+                )
+
                 if jl_entry and (
                     not extracted_name
-                    or "吉田" in extracted_name
+                    or has_yoshida_glyph
                     or (" " not in extracted_name and "　" not in extracted_name and len(extracted_name) <= 4)
                 ):
                     name = jl_entry[0]
