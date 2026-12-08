@@ -1026,7 +1026,6 @@ def _apply_master_schedule(
             merged["hs"], merged["as"] = score_pair
             results.append(merged)
         elif now_ymd and base_ymd and base_ymd[0] > 0 and base_ymd < now_ymd:
-            # 過去日付の節でスコア未取得の場合のみ安全に完了扱いへ回す
             merged["hs"], merged["as"] = 0, 0
             results.append(merged)
         else:
@@ -1235,6 +1234,42 @@ def extract_origin_from_detail(detail_url: str) -> str:
     return ""
 
 
+def _extract_player_name_from_texts(anchor_txt: str, card_txt: str, num: int) -> str:
+    """リンク文言やカード文言からフルネーム（姓＋名）を優先抽出する"""
+    for raw in (anchor_txt or "", card_txt or ""):
+        work = unicodedata.normalize("NFKC", raw)
+        work = re.sub(rf"(?<!\d){num}(?!\d)", " ", work)
+        work = re.sub(r"\b(?:GK|DF|MF|FW)\b", " ", work, flags=re.IGNORECASE)
+        work = re.sub(rf"\b(?:{PREFECTURES})\b", " ", work)
+        work = re.sub(
+            r"(?:出身地?|生年月日|身長|体重|血液型|前所属|経歴|期限付き移籍|プロフィール|選手詳細)",
+            " ",
+            work,
+        )
+        work = re.sub(r"[A-Za-z0-9.'\-/／()（）\[\]「」『』:：]+", " ", work)
+        work = re.sub(r"\s+", " ", work).strip()
+
+        m_full = re.search(
+            r"([一-龠々ヶー﨑髙濱邊邉ぁ-んァ-ヶ・]{1,10}(?:\s+[一-龠々ヶー﨑髙濱邊邉ぁ-んァ-ヶ・]{1,12}){1,3})",
+            work,
+        )
+        if m_full:
+            cand = re.sub(r"\s+", " ", m_full.group(1)).strip()
+            if len(cand) >= 2 and cand not in {"サガン鳥栖", "選手一覧", "プロフィール"}:
+                return cand
+
+        m_single = re.search(
+            r"([一-龠々ヶー﨑髙濱邊邉ぁ-んァ-ヶ・]{2,14})",
+            work,
+        )
+        if m_single:
+            cand = m_single.group(1).strip()
+            if len(cand) >= 2 and cand not in {"サガン鳥栖", "選手一覧", "プロフィール"}:
+                return cand
+
+    return ""
+
+
 def fetch_tosu_top_team_players(
     team_url: str, existing_players: list[dict] | None = None
 ) -> list[dict]:
@@ -1243,6 +1278,30 @@ def fetch_tosu_top_team_players(
         for ep in existing_players:
             if isinstance(ep, dict) and ep.get("name") and ep.get("origin"):
                 existing_origin_by_name[normalize_name(ep["name"])] = ep["origin"]
+
+    jleague_name_by_num: dict[int, tuple[str, str]] = {}
+    try:
+        jl_html = fetch_html(JLEAGUE_TOSU_PLAYER_URL)
+        if is_valid_page_html(jl_html):
+            jl_soup = BeautifulSoup(jl_html, "html.parser")
+            for tr in jl_soup.select("table tr"):
+                cells = [
+                    unicodedata.normalize("NFKC", c.get_text(" ", strip=True)).strip()
+                    for c in tr.find_all(["td", "th"])
+                ]
+                if len(cells) < 3:
+                    continue
+                num_c = to_int(cells[0], default=-1)
+                pos_c = detect_pos(" ".join(cells[:3]))
+                if not (1 <= num_c <= 99) or not pos_c:
+                    continue
+                for c in cells[1:4]:
+                    if not re.fullmatch(r"\d+", c) and detect_pos(c) is None and len(c) >= 2:
+                        clean_n = re.sub(r"\s+", " ", c).strip()
+                        jleague_name_by_num[num_c] = (clean_n, pos_c)
+                        break
+    except Exception:
+        pass
 
     players: list[dict] = []
     seen_urls: set[str] = set()
@@ -1268,12 +1327,13 @@ def fetch_tosu_top_team_players(
                     if parent.name in ("li", "article", "div"):
                         child_links = parent.select("a[href*='/team/player/']")
                         txt_len = len(unicodedata.normalize("NFKC", parent.get_text(" ", strip=True)))
-                        if len(child_links) == 1 and txt_len <= 140:
+                        if len(child_links) == 1 and txt_len <= 160:
                             card = parent
                             break
                         if len(child_links) > 1:
                             break
 
+                anchor_txt = unicodedata.normalize("NFKC", a.get_text(" ", strip=True))
                 card_txt = unicodedata.normalize("NFKC", card.get_text(" ", strip=True))
                 if any(
                     role in card_txt
@@ -1298,20 +1358,14 @@ def fetch_tosu_top_team_players(
                 if not (1 <= num <= 99) or num in seen_nums:
                     continue
 
-                work = re.sub(rf"\b{num}\b", " ", card_txt)
-                work = re.sub(r"\b(?:GK|DF|MF|FW)\b", " ", work, flags=re.IGNORECASE)
-                work = re.sub(rf"\b(?:{PREFECTURES})\b", " ", work)
-                work = re.sub(r"[A-Za-z.'\-]+", " ", work)
-                work = re.sub(r"\s+", " ", work).strip()
+                name = _extract_player_name_from_texts(anchor_txt, card_txt, num)
+                jl_entry = jleague_name_by_num.get(num)
+                if jl_entry and (not name or len(name) <= 2 or name in {"ヒョン", "吉田"}):
+                    name = jl_entry[0]
+                    if not detect_pos(card_txt):
+                        pos = jl_entry[1]
 
-                name_m = re.search(
-                    r"[一-龠々ヶー﨑髙濱邊邉ぁ-んァ-ヶ・]{2,14}(?:\s+[一-龠々ヶー﨑髙濱邊邉ぁ-んァ-ヶ・]{1,12})?",
-                    work,
-                )
-                if not name_m:
-                    continue
-                name = re.sub(r"\s+", " ", name_m.group(0)).strip()
-                if len(name) < 2 or name in {"サガン鳥栖", "選手一覧", "プロフィール"}:
+                if not name or len(name) < 2 or name in {"サガン鳥栖", "選手一覧", "プロフィール"}:
                     continue
 
                 seen_urls.add(abs_url)
@@ -1337,43 +1391,22 @@ def fetch_tosu_top_team_players(
             continue
 
     if len(players) < 10:
-        try:
-            jl_html = fetch_html(JLEAGUE_TOSU_PLAYER_URL)
-            if is_valid_page_html(jl_html):
-                jl_soup = BeautifulSoup(jl_html, "html.parser")
-                for tr in jl_soup.select("table tr"):
-                    cells = [
-                        unicodedata.normalize("NFKC", c.get_text(" ", strip=True)).strip()
-                        for c in tr.find_all(["td", "th"])
-                    ]
-                    if len(cells) < 3:
-                        continue
-                    num_c = to_int(cells[0], default=-1)
-                    pos_c = detect_pos(" ".join(cells[:3]))
-                    if not (1 <= num_c <= 99) or not pos_c or num_c in seen_nums:
-                        continue
-                    raw_name = ""
-                    for c in cells[1:4]:
-                        if not re.fullmatch(r"\d+", c) and detect_pos(c) is None and len(c) >= 2:
-                            raw_name = re.sub(r"\s+", " ", c).strip()
-                            break
-                    if not raw_name:
-                        continue
-                    seen_nums.add(num_c)
-                    players.append(
-                        {
-                            "num": num_c,
-                            "pos": pos_c,
-                            "name": raw_name,
-                            "origin": existing_origin_by_name.get(normalize_name(raw_name), ""),
-                            "apps": 0,
-                            "starts": 0,
-                            "subs": 0,
-                            "goals": 0,
-                        }
-                    )
-        except Exception:
-            pass
+        for num_c, (raw_name, pos_c) in sorted(jleague_name_by_num.items()):
+            if num_c in seen_nums:
+                continue
+            seen_nums.add(num_c)
+            players.append(
+                {
+                    "num": num_c,
+                    "pos": pos_c,
+                    "name": raw_name,
+                    "origin": existing_origin_by_name.get(normalize_name(raw_name), ""),
+                    "apps": 0,
+                    "starts": 0,
+                    "subs": 0,
+                    "goals": 0,
+                }
+            )
 
     return sorted(players, key=lambda x: x["num"])
 
@@ -1728,7 +1761,6 @@ def fetch_latest_mom(
             updated_existing["matchLabel"] = match_label
         return updated_existing
 
-    # 前節勝利時などのフォールバック（得点ランク上位・出場実績上位から選出）
     if prev_match and players:
         h_c = prev_match.get("home", "")
         a_c = prev_match.get("away", "")
