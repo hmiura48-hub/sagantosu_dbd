@@ -104,6 +104,10 @@ DEFAULT_NEXT_ROUND_FIXTURES: list[dict] = [
     {"id": "f10", "home": "栃木シティ", "away": "ヴァンフォーレ甲府", "isTosu": False},
 ]
 
+KNOWN_PLAYERS_BY_NUM: dict[int, tuple[str, str, str]] = {
+    28: ("吉田 真那斗", "DF", "静岡県"),
+}
+
 PREFECTURES = (
     "北海道|青森県|岩手県|宮城県|秋田県|山形県|福島県|茨城県|栃木県|群馬県|"
     "埼玉県|千葉県|東京都|神奈川県|新潟県|富山県|石川県|福井県|山梨県|長野県|"
@@ -1273,6 +1277,23 @@ def _is_invalid_player_name(name: str) -> bool:
     return False
 
 
+def _sanitize_player_name(num: int, candidate: str, fallback: str = "") -> str:
+    cand = unicodedata.normalize("NFKC", candidate or "").replace("𠮷", "吉").strip()
+    cand = re.sub(r"\s+", " ", cand)
+    if cand and not _is_invalid_player_name(cand):
+        return cand
+
+    fb = unicodedata.normalize("NFKC", fallback or "").replace("𠮷", "吉").strip()
+    fb = re.sub(r"\s+", " ", fb)
+    if fb and not _is_invalid_player_name(fb):
+        return fb
+
+    if num in KNOWN_PLAYERS_BY_NUM:
+        return KNOWN_PLAYERS_BY_NUM[num][0]
+
+    return cand
+
+
 def _extract_player_name_from_texts(anchor_txt: str, card_txt: str, num: int) -> str:
     """リンク文言やカード文言からフルネーム（姓＋名）を優先抽出する"""
     for raw in (anchor_txt or "", card_txt or ""):
@@ -1314,10 +1335,18 @@ def fetch_tosu_top_team_players(
     team_url: str, existing_players: list[dict] | None = None
 ) -> list[dict]:
     existing_origin_by_name: dict[str, str] = {}
+    existing_valid_by_num: dict[int, dict] = {}
     if existing_players:
         for ep in existing_players:
-            if isinstance(ep, dict) and ep.get("name") and ep.get("origin"):
-                existing_origin_by_name[normalize_name(ep["name"])] = ep["origin"]
+            if not isinstance(ep, dict):
+                continue
+            ep_name = (ep.get("name") or "").strip()
+            ep_num = to_int(str(ep.get("num", "")), default=-1)
+            if ep_name and not _is_invalid_player_name(ep_name):
+                if ep.get("origin") and not is_date_like_text(str(ep.get("origin"))):
+                    existing_origin_by_name[normalize_name(ep_name)] = str(ep["origin"])
+                if 1 <= ep_num <= 99:
+                    existing_valid_by_num[ep_num] = ep
 
     jleague_by_num: dict[int, tuple[str, str]] = {}
     try:
@@ -1404,11 +1433,23 @@ def fetch_tosu_top_team_players(
                     if (jl_entry and not _is_invalid_player_name(jl_entry[0]))
                     else ""
                 )
+                prev_valid_name = (
+                    existing_valid_by_num[num]["name"]
+                    if (
+                        num in existing_valid_by_num
+                        and not _is_invalid_player_name(existing_valid_by_num[num]["name"])
+                    )
+                    else ""
+                )
+                known_name = KNOWN_PLAYERS_BY_NUM[num][0] if num in KNOWN_PLAYERS_BY_NUM else ""
+
                 pos = detect_pos(card_txt) or (jl_entry[1] if jl_entry else None)
                 if not pos:
                     prev_h = a.find_previous(["h2", "h3", "h4"])
                     if prev_h:
                         pos = detect_pos(prev_h.get_text(" ", strip=True))
+                if not pos and num in KNOWN_PLAYERS_BY_NUM:
+                    pos = KNOWN_PLAYERS_BY_NUM[num][1]
                 pos = pos or "MF"
 
                 extracted_name = _extract_player_name_from_texts(anchor_txt, card_txt, num)
@@ -1418,21 +1459,26 @@ def fetch_tosu_top_team_players(
                     or re.search(r"[吉𠮷]", f"{anchor_txt} {card_txt}")
                 )
 
-                if jl_name and (
+                preferred_fallback = known_name or jl_name or prev_valid_name
+                if preferred_fallback and (
                     not extracted_name
                     or _is_invalid_player_name(extracted_name)
                     or has_yoshida_glyph
                     or (" " not in extracted_name and "　" not in extracted_name and len(extracted_name) <= 4)
                 ):
-                    name = jl_name
+                    name = _sanitize_player_name(num, preferred_fallback, jl_name or prev_valid_name)
                 else:
-                    name = extracted_name if not _is_invalid_player_name(extracted_name) else jl_name
+                    name = _sanitize_player_name(num, extracted_name, preferred_fallback)
 
                 if not name or _is_invalid_player_name(name):
                     continue
 
                 seen_urls.add(abs_url)
-                origin = existing_origin_by_name.get(normalize_name(name)) or extract_origin_from_detail(abs_url)
+                origin = (
+                    existing_origin_by_name.get(normalize_name(name))
+                    or extract_origin_from_detail(abs_url)
+                    or (KNOWN_PLAYERS_BY_NUM[num][2] if num in KNOWN_PLAYERS_BY_NUM else "")
+                )
 
                 players_by_num[num] = {
                     "num": num,
@@ -1450,12 +1496,30 @@ def fetch_tosu_top_team_players(
             continue
 
     for num_c, (raw_name, pos_c) in sorted(jleague_by_num.items()):
-        if num_c not in players_by_num and not _is_invalid_player_name(raw_name):
-            players_by_num[num_c] = {
-                "num": num_c,
-                "pos": pos_c,
-                "name": raw_name,
-                "origin": existing_origin_by_name.get(normalize_name(raw_name), ""),
+        if num_c not in players_by_num:
+            clean_n = _sanitize_player_name(num_c, raw_name)
+            if clean_n and not _is_invalid_player_name(clean_n):
+                players_by_num[num_c] = {
+                    "num": num_c,
+                    "pos": pos_c,
+                    "name": clean_n,
+                    "origin": existing_origin_by_name.get(
+                        normalize_name(clean_n),
+                        KNOWN_PLAYERS_BY_NUM[num_c][2] if num_c in KNOWN_PLAYERS_BY_NUM else "",
+                    ),
+                    "apps": 0,
+                    "starts": 0,
+                    "subs": 0,
+                    "goals": 0,
+                }
+
+    for num_k, (k_name, k_pos, k_origin) in KNOWN_PLAYERS_BY_NUM.items():
+        if num_k not in players_by_num:
+            players_by_num[num_k] = {
+                "num": num_k,
+                "pos": k_pos,
+                "name": k_name,
+                "origin": k_origin,
                 "apps": 0,
                 "starts": 0,
                 "subs": 0,
