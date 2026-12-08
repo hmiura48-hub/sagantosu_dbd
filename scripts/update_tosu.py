@@ -111,6 +111,7 @@ PREFECTURES = (
     "鳥取県|島根県|岡山県|広島県|山口県|徳島県|香川県|愛媛県|高知県|福岡県|"
     "佐賀県|長崎県|熊本県|大分県|宮崎県|鹿児島県|沖縄県"
 )
+PREFECTURE_SET = set(PREFECTURES.split("|"))
 
 J2_CLUB_KEYWORDS = [
     "サガン鳥栖",
@@ -237,6 +238,11 @@ def to_int(text: str, default: int = 0) -> int:
         return int(cleaned)
     except ValueError:
         return default
+
+
+def is_prefecture_only(text: str) -> bool:
+    t = unicodedata.normalize("NFKC", text or "").strip()
+    return t in PREFECTURE_SET
 
 
 def normalize_name(name: str) -> str:
@@ -1235,6 +1241,21 @@ def extract_origin_from_detail(detail_url: str) -> str:
     return ""
 
 
+def _is_invalid_player_name(name: str) -> bool:
+    s = unicodedata.normalize("NFKC", name or "").strip()
+    if len(s) < 2:
+        return True
+    if s in {"サガン鳥栖", "選手一覧", "プロフィール", "選手詳細", "出場", "先発", "途中", "得点"}:
+        return True
+    if is_prefecture_only(s):
+        return True
+    if re.search(rf"^(?:{PREFECTURES})$", s):
+        return True
+    if re.search(r"^\d{4}年|\d{1,2}月\d{1,2}日|\d+\s*cm|\d+\s*kg", s):
+        return True
+    return False
+
+
 def _extract_player_name_from_texts(anchor_txt: str, card_txt: str, num: int) -> str:
     """リンク文言やカード文言からフルネーム（姓＋名）を優先抽出する"""
     for raw in (anchor_txt or "", card_txt or ""):
@@ -1256,7 +1277,7 @@ def _extract_player_name_from_texts(anchor_txt: str, card_txt: str, num: int) ->
         )
         if m_full:
             cand = re.sub(r"\s+", " ", m_full.group(1)).strip()
-            if len(cand) >= 2 and cand not in {"サガン鳥栖", "選手一覧", "プロフィール"}:
+            if not _is_invalid_player_name(cand):
                 return cand
 
         m_single = re.search(
@@ -1265,7 +1286,7 @@ def _extract_player_name_from_texts(anchor_txt: str, card_txt: str, num: int) ->
         )
         if m_single:
             cand = m_single.group(1).strip()
-            if len(cand) >= 2 and cand not in {"サガン鳥栖", "選手一覧", "プロフィール"}:
+            if not _is_invalid_player_name(cand):
                 return cand
 
     return ""
@@ -1297,10 +1318,17 @@ def fetch_tosu_top_team_players(
                 if not (1 <= num_c <= 99) or not pos_c:
                     continue
                 for c in cells[1:6]:
-                    if not re.fullmatch(r"\d+", c) and detect_pos(c) is None and len(c) >= 2:
-                        clean_n = re.sub(r"\s+", " ", c).strip()
-                        jleague_by_num[num_c] = (clean_n, pos_c)
-                        break
+                    c_norm = re.sub(r"\s+", " ", c).strip()
+                    if (
+                        not c_norm
+                        or re.fullmatch(r"\d+", c_norm)
+                        or detect_pos(c_norm) is not None
+                        or is_prefecture_only(c_norm)
+                        or _is_invalid_player_name(c_norm)
+                    ):
+                        continue
+                    jleague_by_num[num_c] = (c_norm, pos_c)
+                    break
     except Exception:
         pass
 
@@ -1352,6 +1380,7 @@ def fetch_tosu_top_team_players(
                     continue
 
                 jl_entry = jleague_by_num.get(num)
+                jl_name = jl_entry[0] if (jl_entry and not is_prefecture_only(jl_entry[0])) else ""
                 pos = detect_pos(card_txt) or (jl_entry[1] if jl_entry else None)
                 if not pos:
                     prev_h = a.find_previous(["h2", "h3", "h4"])
@@ -1366,16 +1395,17 @@ def fetch_tosu_top_team_players(
                     or re.search(r"[吉𠮷]", f"{anchor_txt} {card_txt}")
                 )
 
-                if jl_entry and (
+                if jl_name and (
                     not extracted_name
+                    or _is_invalid_player_name(extracted_name)
                     or has_yoshida_glyph
                     or (" " not in extracted_name and "　" not in extracted_name and len(extracted_name) <= 4)
                 ):
-                    name = jl_entry[0]
+                    name = jl_name
                 else:
-                    name = extracted_name or (jl_entry[0] if jl_entry else "")
+                    name = extracted_name if not _is_invalid_player_name(extracted_name) else jl_name
 
-                if not name or len(name) < 2 or name in {"サガン鳥栖", "選手一覧", "プロフィール"}:
+                if not name or _is_invalid_player_name(name):
                     continue
 
                 seen_urls.add(abs_url)
@@ -1397,7 +1427,7 @@ def fetch_tosu_top_team_players(
             continue
 
     for num_c, (raw_name, pos_c) in sorted(jleague_by_num.items()):
-        if num_c not in players_by_num:
+        if num_c not in players_by_num and not _is_invalid_player_name(raw_name):
             players_by_num[num_c] = {
                 "num": num_c,
                 "pos": pos_c,
