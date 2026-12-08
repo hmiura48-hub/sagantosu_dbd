@@ -2,7 +2,7 @@
   "meta": {
     "season": "2026/27",
     "roundLabel": "J2 開幕前",
-    "source": "自動更新: 順位表(20クラブ) / J2(完了0・予定38) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / ハイライト反映 / TOPICS更新（2026/12/09 00:30 JST）"
+    "source": "自動更新: 順位表(20クラブ) / J2(完了0・予定38) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / ハイライト反映 / TOPICS更新（2026/12/09 00:37 JST）"
   },
   "liveMatch": null,
   "topics": {
@@ -178,7 +178,7 @@
     "sourceType": "server_model",
     "sourceLabel": "J2スタッツAIモデル",
     "roundSec": "第1節",
-    "updatedAt": "2026/12/09 00:30 JST"
+    "updatedAt": "2026/12/09 00:37 JST"
   },
   "upcoming": [
     {
