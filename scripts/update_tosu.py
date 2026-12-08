@@ -245,6 +245,21 @@ def is_prefecture_only(text: str) -> bool:
     return t in PREFECTURE_SET
 
 
+def is_date_like_text(text: str) -> bool:
+    s = unicodedata.normalize("NFKC", text or "").strip()
+    if not s:
+        return False
+    if re.fullmatch(r"\d{2,4}[./-]\d{1,2}[./-]\d{1,2}", s):
+        return True
+    if re.fullmatch(r"\d{4}年\d{1,2}月\d{1,2}日", s):
+        return True
+    if re.fullmatch(r"\d{1,2}月\d{1,2}日", s):
+        return True
+    if re.fullmatch(r"\d{1,2}歳", s):
+        return True
+    return False
+
+
 def normalize_name(name: str) -> str:
     s = unicodedata.normalize("NFKC", name or "")
     s = (
@@ -1247,11 +1262,13 @@ def _is_invalid_player_name(name: str) -> bool:
         return True
     if s in {"サガン鳥栖", "選手一覧", "プロフィール", "選手詳細", "出場", "先発", "途中", "得点"}:
         return True
-    if is_prefecture_only(s):
+    if is_prefecture_only(s) or is_date_like_text(s):
         return True
     if re.search(rf"^(?:{PREFECTURES})$", s):
         return True
     if re.search(r"^\d{4}年|\d{1,2}月\d{1,2}日|\d+\s*cm|\d+\s*kg", s):
+        return True
+    if not re.search(r"[一-龠々ヶ𠮷﨑髙濱邊邉ぁ-んァ-ヶ]", s):
         return True
     return False
 
@@ -1260,6 +1277,7 @@ def _extract_player_name_from_texts(anchor_txt: str, card_txt: str, num: int) ->
     """リンク文言やカード文言からフルネーム（姓＋名）を優先抽出する"""
     for raw in (anchor_txt or "", card_txt or ""):
         work = unicodedata.normalize("NFKC", raw).replace("𠮷", "吉")
+        work = re.sub(r"\b\d{2,4}[./-]\d{1,2}[./-]\d{1,2}\b", " ", work)
         work = re.sub(rf"(?<!\d){num}(?!\d)", " ", work)
         work = re.sub(r"\b(?:GK|DF|MF|FW)\b", " ", work, flags=re.IGNORECASE)
         work = re.sub(rf"\b(?:{PREFECTURES})\b", " ", work)
@@ -1317,13 +1335,14 @@ def fetch_tosu_top_team_players(
                 pos_c = detect_pos(" ".join(cells[:3]))
                 if not (1 <= num_c <= 99) or not pos_c:
                     continue
-                for c in cells[1:6]:
+                for c in cells[1:8]:
                     c_norm = re.sub(r"\s+", " ", c).strip()
                     if (
                         not c_norm
                         or re.fullmatch(r"\d+", c_norm)
                         or detect_pos(c_norm) is not None
                         or is_prefecture_only(c_norm)
+                        or is_date_like_text(c_norm)
                         or _is_invalid_player_name(c_norm)
                     ):
                         continue
@@ -1380,7 +1399,11 @@ def fetch_tosu_top_team_players(
                     continue
 
                 jl_entry = jleague_by_num.get(num)
-                jl_name = jl_entry[0] if (jl_entry and not is_prefecture_only(jl_entry[0])) else ""
+                jl_name = (
+                    jl_entry[0]
+                    if (jl_entry and not _is_invalid_player_name(jl_entry[0]))
+                    else ""
+                )
                 pos = detect_pos(card_txt) or (jl_entry[1] if jl_entry else None)
                 if not pos:
                     prev_h = a.find_previous(["h2", "h3", "h4"])
