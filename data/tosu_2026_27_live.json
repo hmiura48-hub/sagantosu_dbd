@@ -2,7 +2,7 @@
   "meta": {
     "season": "2026/27",
     "roundLabel": "J2 第21節終了時点",
-    "source": "自動更新: 順位表(20クラブ) / J2(完了21・予定17) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / TOPICS更新（2026/12/10 13:35 JST）"
+    "source": "自動更新: 順位表(20クラブ) / J2(完了21・予定17) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / TOPICS更新（2026/12/10 19:37 JST）"
   },
   "liveMatch": null,
   "topics": {
@@ -12,8 +12,8 @@
     "items": [
       {
         "badge": "2026.12.10",
-        "text": "アカデミー 【※12/10更新】「高円宮杯 JFA U-18サッカープレミアリーグ 2026 WEST」および「高円宮杯 JFA U-18 サッカープリンスリーグ 2026 九州2部」試合日程のお知らせ New",
-        "url": "https://www.sagan-tosu.net/news/p/47664/"
+        "text": "クラブ 鈴木大馳選手「明治安田J2リーグ11月度 月間ヤングプレーヤー賞」決定のお知らせ New",
+        "url": "https://www.sagan-tosu.net/news/p/55883/"
       }
     ]
   },
@@ -194,7 +194,7 @@
     "sourceType": "server_model",
     "sourceLabel": "J2スタッツAIモデル",
     "roundSec": "第22節",
-    "updatedAt": "2026/12/10 13:35 JST"
+    "updatedAt": "2026/12/10 19:37 JST"
   },
   "upcoming": [
     {
