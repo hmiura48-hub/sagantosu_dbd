@@ -2,18 +2,30 @@
   "meta": {
     "season": "2026/27",
     "roundLabel": "J2 第21節終了時点",
-    "source": "自動更新: 順位表(20クラブ) / J2(完了21・予定17) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / TOPICS更新（2026/12/11 19:31 JST）"
+    "source": "自動更新: 順位表(20クラブ) / J2(完了21・予定17) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / 速報(試合前（14:00 KO）)（2026/12/12 00:23 JST）"
   },
-  "liveMatch": null,
+  "liveMatch": {
+    "isMatchDay": true,
+    "state": "pre",
+    "statusText": "試合前（14:00 KO）",
+    "sec": "第22節",
+    "date": "12月12日 14:00",
+    "home": "サガン鳥栖",
+    "away": "横浜FC",
+    "hs": null,
+    "as": null,
+    "venue": "駅スタ",
+    "url": "https://www.jleague.jp/club/tosu/day/"
+  },
   "topics": {
-    "mode": "offday",
-    "title": "TOPICS｜最新情報",
-    "subtitle": "本日は試合予定がありません（本日公開の主要ニュース）",
+    "mode": "preview",
+    "title": "TOPICS｜本日の試合見どころ",
+    "subtitle": "第22節 サガン鳥栖 vs 横浜FC（14:00）",
     "items": [
       {
-        "badge": "2026.12.11",
-        "text": "試合/チケット 【12/12(土)vs横浜FC】マッチデープログラム販売のお知らせ New",
-        "url": "https://www.sagan-tosu.net/news/p/56122/"
+        "badge": "MATCH DAY",
+        "text": "本日は第22節 サガン鳥栖 vs 横浜FCの試合開催日です。キックオフ後はここに選手交代・警告・得点の速報が表示されます。",
+        "url": "https://www.jleague.jp/club/tosu/day/"
       }
     ]
   },
@@ -194,7 +206,7 @@
     "sourceType": "server_model",
     "sourceLabel": "J2スタッツAIモデル",
     "roundSec": "第22節",
-    "updatedAt": "2026/12/11 19:31 JST"
+    "updatedAt": "2026/12/12 00:23 JST"
   },
   "upcoming": [
     {
