@@ -2,18 +2,18 @@
   "meta": {
     "season": "2026/27",
     "roundLabel": "J2 第21節終了時点",
-    "source": "自動更新: 順位表(20クラブ) / J2(完了21・予定17) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / TOPICS更新（2026/12/11 07:06 JST）"
+    "source": "自動更新: 順位表(20クラブ) / J2(完了21・予定17) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / TOPICS更新（2026/12/11 13:28 JST）"
   },
   "liveMatch": null,
   "topics": {
     "mode": "offday",
     "title": "TOPICS｜最新情報",
-    "subtitle": "本日は試合予定がありません",
+    "subtitle": "本日は試合予定がありません（本日公開の主要ニュース）",
     "items": [
       {
-        "badge": "NO NEWS",
-        "text": "本日の最新情報はありません。",
-        "url": "https://www.sagan-tosu.net/news/"
+        "badge": "2026.12.11",
+        "text": "試合/チケット 2026/27明治安田J2リーグ年間対戦カードについて【12/11(金)更新】 New",
+        "url": "https://www.sagan-tosu.net/news/p/49949/"
       }
     ]
   },
@@ -194,7 +194,7 @@
     "sourceType": "server_model",
     "sourceLabel": "J2スタッツAIモデル",
     "roundSec": "第22節",
-    "updatedAt": "2026/12/11 07:06 JST"
+    "updatedAt": "2026/12/11 13:28 JST"
   },
   "upcoming": [
     {
