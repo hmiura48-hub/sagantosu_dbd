@@ -2,7 +2,7 @@
   "meta": {
     "season": "2026/27",
     "roundLabel": "J2 第21節終了時点",
-    "source": "自動更新: 順位表(20クラブ) / J2(完了21・予定17) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / 速報(試合前（14:00 KO）)（2026/12/12 14:59 JST）"
+    "source": "自動更新: 順位表(20クラブ) / J2(完了21・予定17) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / 速報(試合前（14:00 KO）)（2026/12/12 16:21 JST）"
   },
   "liveMatch": {
     "isMatchDay": true,
@@ -126,8 +126,8 @@
       "away": "横浜FC",
       "choice": "away",
       "hs": 0,
-      "as": 2,
-      "reason": "横浜FCの勝点・得失点指標が優位"
+      "as": 1,
+      "reason": "横浜FCがアウェイで優勢予想"
     },
     "f2": {
       "home": "アルビレックス新潟",
@@ -156,10 +156,10 @@
     "f5": {
       "home": "北海道コンサドーレ札幌",
       "away": "湘南ベルマーレ",
-      "choice": "draw",
+      "choice": "home",
       "hs": 1,
-      "as": 1,
-      "reason": "両チームの指標が拮抗しドロー予想"
+      "as": 0,
+      "reason": "北海道コンサドーレ札幌がホーム優位で競り勝ち予想"
     },
     "f6": {
       "home": "いわきFC",
@@ -180,10 +180,10 @@
     "f8": {
       "home": "モンテディオ山形",
       "away": "藤枝MYFC",
-      "choice": "draw",
+      "choice": "home",
       "hs": 1,
-      "as": 1,
-      "reason": "両チームの指標が拮抗しドロー予想"
+      "as": 0,
+      "reason": "モンテディオ山形がホーム優位で競り勝ち予想"
     },
     "f9": {
       "home": "ヴァンラーレ八戸",
@@ -206,7 +206,7 @@
     "sourceType": "server_model",
     "sourceLabel": "J2スタッツAIモデル",
     "roundSec": "第22節",
-    "updatedAt": "2026/12/12 14:59 JST"
+    "updatedAt": "2026/12/12 16:21 JST"
   },
   "upcoming": [
     {
@@ -537,65 +537,89 @@
     {
       "rank": 2,
       "club": "ベガルタ仙台",
-      "pts": 40,
-      "played": 21,
+      "pts": 41,
+      "played": 22,
       "w": 12,
-      "d": 4,
+      "d": 5,
       "l": 5,
-      "gf": 40,
-      "ga": 19,
+      "gf": 42,
+      "ga": 21,
       "gd": 21
     },
     {
       "rank": 3,
       "club": "カターレ富山",
       "pts": 39,
-      "played": 21,
+      "played": 22,
       "w": 11,
       "d": 6,
-      "l": 4,
+      "l": 5,
       "gf": 37,
-      "ga": 22,
-      "gd": 15
+      "ga": 23,
+      "gd": 14
     },
     {
       "rank": 4,
       "club": "横浜FC",
       "pts": 38,
-      "played": 21,
+      "played": 22,
       "w": 11,
       "d": 5,
-      "l": 5,
-      "gf": 38,
-      "ga": 24,
-      "gd": 14
+      "l": 6,
+      "gf": 39,
+      "ga": 27,
+      "gd": 12
     },
     {
       "rank": 5,
       "club": "RB大宮アルディージャ",
-      "pts": 37,
-      "played": 21,
+      "pts": 38,
+      "played": 22,
       "w": 10,
-      "d": 7,
+      "d": 8,
       "l": 4,
-      "gf": 39,
-      "ga": 28,
+      "gf": 41,
+      "ga": 30,
       "gd": 11
     },
     {
       "rank": 6,
       "club": "テゲバジャーロ宮崎",
-      "pts": 36,
-      "played": 21,
+      "pts": 37,
+      "played": 22,
       "w": 10,
-      "d": 6,
+      "d": 7,
       "l": 5,
-      "gf": 33,
-      "ga": 23,
+      "gf": 34,
+      "ga": 24,
       "gd": 10
     },
     {
       "rank": 7,
+      "club": "サガン鳥栖",
+      "pts": 36,
+      "played": 22,
+      "w": 11,
+      "d": 3,
+      "l": 8,
+      "gf": 31,
+      "ga": 24,
+      "gd": 7
+    },
+    {
+      "rank": 8,
+      "club": "北海道コンサドーレ札幌",
+      "pts": 35,
+      "played": 22,
+      "w": 11,
+      "d": 2,
+      "l": 9,
+      "gf": 29,
+      "ga": 26,
+      "gd": 3
+    },
+    {
+      "rank": 9,
       "club": "ジュビロ磐田",
       "pts": 33,
       "played": 21,
@@ -605,30 +629,6 @@
       "gf": 25,
       "ga": 19,
       "gd": 6
-    },
-    {
-      "rank": 8,
-      "club": "サガン鳥栖",
-      "pts": 33,
-      "played": 21,
-      "w": 10,
-      "d": 3,
-      "l": 8,
-      "gf": 28,
-      "ga": 23,
-      "gd": 5
-    },
-    {
-      "rank": 9,
-      "club": "北海道コンサドーレ札幌",
-      "pts": 32,
-      "played": 21,
-      "w": 10,
-      "d": 2,
-      "l": 9,
-      "gf": 28,
-      "ga": 26,
-      "gd": 2
     },
     {
       "rank": 10,
@@ -669,25 +669,25 @@
     {
       "rank": 13,
       "club": "ブラウブリッツ秋田",
-      "pts": 25,
-      "played": 21,
+      "pts": 26,
+      "played": 22,
       "w": 6,
-      "d": 7,
+      "d": 8,
       "l": 8,
-      "gf": 22,
-      "ga": 25,
+      "gf": 25,
+      "ga": 28,
       "gd": -3
     },
     {
       "rank": 14,
       "club": "大分トリニータ",
-      "pts": 23,
-      "played": 20,
+      "pts": 24,
+      "played": 21,
       "w": 5,
-      "d": 8,
+      "d": 9,
       "l": 7,
-      "gf": 22,
-      "ga": 27,
+      "gf": 23,
+      "ga": 28,
       "gd": -5
     },
     {
@@ -706,13 +706,13 @@
       "rank": 16,
       "club": "藤枝MYFC",
       "pts": 22,
-      "played": 21,
+      "played": 22,
       "w": 5,
       "d": 7,
-      "l": 9,
+      "l": 10,
       "gf": 20,
-      "ga": 25,
-      "gd": -5
+      "ga": 26,
+      "gd": -6
     },
     {
       "rank": 17,
@@ -728,6 +728,18 @@
     },
     {
       "rank": 18,
+      "club": "栃木シティ 栃木C",
+      "pts": 19,
+      "played": 22,
+      "w": 5,
+      "d": 4,
+      "l": 13,
+      "gf": 28,
+      "ga": 37,
+      "gd": -9
+    },
+    {
+      "rank": 19,
       "club": "FC今治",
       "pts": 18,
       "played": 20,
@@ -739,27 +751,15 @@
       "gd": -17
     },
     {
-      "rank": 19,
-      "club": "栃木シティ 栃木C",
-      "pts": 16,
-      "played": 21,
-      "w": 4,
-      "d": 4,
-      "l": 13,
-      "gf": 27,
-      "ga": 37,
-      "gd": -10
-    },
-    {
       "rank": 20,
       "club": "ヴァンフォーレ甲府",
-      "pts": 12,
-      "played": 21,
+      "pts": 13,
+      "played": 22,
       "w": 3,
-      "d": 3,
+      "d": 4,
       "l": 15,
-      "gf": 16,
-      "ga": 46,
+      "gf": 19,
+      "ga": 49,
       "gd": -30
     }
   ],
@@ -769,8 +769,8 @@
       "pos": "GK",
       "name": "泉森 涼太",
       "origin": "大阪府",
-      "apps": 11,
-      "starts": 11,
+      "apps": 12,
+      "starts": 12,
       "subs": 0,
       "goals": 0
     },
@@ -789,8 +789,8 @@
       "pos": "DF",
       "name": "神山 京右",
       "origin": "神奈川県",
-      "apps": 1,
-      "starts": 0,
+      "apps": 2,
+      "starts": 1,
       "subs": 1,
       "goals": 0
     },
@@ -799,9 +799,9 @@
       "pos": "DF",
       "name": "今津 佑太",
       "origin": "山梨県",
-      "apps": 7,
+      "apps": 8,
       "starts": 2,
-      "subs": 5,
+      "subs": 6,
       "goals": 0
     },
     {
@@ -829,9 +829,9 @@
       "pos": "MF",
       "name": "坂本 亘基",
       "origin": "熊本県",
-      "apps": 13,
+      "apps": 14,
       "starts": 11,
-      "subs": 2,
+      "subs": 3,
       "goals": 1
     },
     {
@@ -849,8 +849,8 @@
       "pos": "FW",
       "name": "髙橋 利樹",
       "origin": "埼玉県",
-      "apps": 21,
-      "starts": 19,
+      "apps": 22,
+      "starts": 20,
       "subs": 2,
       "goals": 5
     },
@@ -859,8 +859,8 @@
       "pos": "FW",
       "name": "鈴木 大馳",
       "origin": "愛知県",
-      "apps": 9,
-      "starts": 4,
+      "apps": 10,
+      "starts": 5,
       "subs": 5,
       "goals": 4
     },
@@ -869,8 +869,8 @@
       "pos": "FW",
       "name": "塩浜 遼",
       "origin": "滋賀県",
-      "apps": 19,
-      "starts": 17,
+      "apps": 20,
+      "starts": 18,
       "subs": 2,
       "goals": 2
     },
@@ -919,8 +919,8 @@
       "pos": "MF",
       "name": "西澤 健太",
       "origin": "静岡県",
-      "apps": 21,
-      "starts": 18,
+      "apps": 22,
+      "starts": 19,
       "subs": 3,
       "goals": 0
     },
@@ -929,10 +929,10 @@
       "pos": "MF",
       "name": "玄 理吾",
       "origin": "兵庫県",
-      "apps": 18,
+      "apps": 19,
       "starts": 13,
-      "subs": 5,
-      "goals": 1
+      "subs": 6,
+      "goals": 2
     },
     {
       "num": 19,
@@ -949,18 +949,18 @@
       "pos": "MF",
       "name": "中原 輝",
       "origin": "熊本県",
-      "apps": 18,
-      "starts": 4,
+      "apps": 19,
+      "starts": 5,
       "subs": 14,
-      "goals": 0
+      "goals": 2
     },
     {
       "num": 21,
       "pos": "MF",
       "name": "豊田 歩",
       "origin": "東京都",
-      "apps": 20,
-      "starts": 16,
+      "apps": 21,
+      "starts": 17,
       "subs": 4,
       "goals": 0
     },
@@ -979,8 +979,8 @@
       "pos": "DF",
       "name": "安藤 寿岐",
       "origin": "佐賀県",
-      "apps": 13,
-      "starts": 12,
+      "apps": 14,
+      "starts": 13,
       "subs": 1,
       "goals": 0
     },
@@ -989,8 +989,8 @@
       "pos": "DF",
       "name": "吉田 真那斗",
       "origin": "静岡県",
-      "apps": 21,
-      "starts": 21,
+      "apps": 22,
+      "starts": 22,
       "subs": 0,
       "goals": 4
     },
@@ -1039,9 +1039,9 @@
       "pos": "MF",
       "name": "松岡 響祈",
       "origin": "熊本県",
-      "apps": 7,
+      "apps": 8,
       "starts": 2,
-      "subs": 5,
+      "subs": 6,
       "goals": 0
     },
     {
@@ -1049,9 +1049,9 @@
       "pos": "FW",
       "name": "合戸 晴矢",
       "origin": "福岡県",
-      "apps": 12,
+      "apps": 13,
       "starts": 0,
-      "subs": 12,
+      "subs": 13,
       "goals": 3
     },
     {
@@ -1069,8 +1069,8 @@
       "pos": "DF",
       "name": "阿部 海大",
       "origin": "大分県",
-      "apps": 20,
-      "starts": 19,
+      "apps": 21,
+      "starts": 20,
       "subs": 1,
       "goals": 1
     },
