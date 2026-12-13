@@ -1,68 +1,56 @@
 {
   "meta": {
     "season": "2026/27",
-    "roundLabel": "J2 第21節終了時点",
-    "source": "自動更新: 順位表(20クラブ) / J2(完了21・予定17) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / 速報(試合前（14:00 KO）)（2026/12/12 23:51 JST）"
+    "roundLabel": "J2 第22節終了時点",
+    "source": "自動更新: 順位表(20クラブ) / J2(完了22・予定16) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / TOPICS更新（2026/12/13 13:37 JST）"
   },
-  "liveMatch": {
-    "isMatchDay": true,
-    "state": "pre",
-    "statusText": "試合前（14:00 KO）",
-    "sec": "第22節",
-    "date": "12月12日 14:00",
-    "home": "サガン鳥栖",
-    "away": "横浜FC",
-    "hs": null,
-    "as": null,
-    "venue": "駅スタ",
-    "url": "https://www.jleague.jp/club/tosu/day/"
-  },
+  "liveMatch": null,
   "topics": {
-    "mode": "preview",
-    "title": "TOPICS｜本日の試合見どころ",
-    "subtitle": "第22節 サガン鳥栖 vs 横浜FC（14:00）",
+    "mode": "offday",
+    "title": "TOPICS｜最新情報",
+    "subtitle": "本日は試合予定がありません",
     "items": [
       {
-        "badge": "MATCH DAY",
-        "text": "本日は第22節 サガン鳥栖 vs 横浜FCの試合開催日です。キックオフ後はここに選手交代・警告・得点の速報が表示されます。",
-        "url": "https://www.jleague.jp/club/tosu/day/"
+        "badge": "NO NEWS",
+        "text": "本日の最新情報はありません。",
+        "url": "https://www.sagan-tosu.net/news/"
       }
     ]
   },
   "prevMatch": {
-    "sec": "第21節",
-    "date": "12月5日(土) 14:00",
-    "home": "ヴァンフォーレ甲府",
-    "away": "サガン鳥栖",
-    "venue": "JITス",
-    "hs": 1,
-    "as": 3,
-    "highlightYoutubeId": "wkOMP83ovA8"
+    "sec": "第22節",
+    "date": "12月12日(土) 14:00",
+    "home": "サガン鳥栖",
+    "away": "横浜FC",
+    "venue": "駅スタ",
+    "hs": 0,
+    "as": 0,
+    "highlightYoutubeId": "99Dv78B0nfU"
   },
   "manOfTheMatch": {
-    "sec": "第21節",
-    "matchLabel": "ヴァンフォーレ甲府 1-3 サガン鳥栖",
+    "sec": "第22節",
+    "matchLabel": "サガン鳥栖 0-0 横浜FC",
     "num": "9",
     "name": "髙橋 利樹",
     "pos": "FW",
     "reason": "第21節勝利に貢献（ヴァンフォーレ甲府 1-3 サガン鳥栖）"
   },
   "highlight": {
-    "youtubeId": "wkOMP83ovA8"
+    "youtubeId": "99Dv78B0nfU"
   },
   "nextMatch": {
-    "sec": "第22節",
-    "date": "12月12日(土) 14:00",
+    "sec": "第23節",
+    "date": "2月20日(土) 18:00",
     "home": "サガン鳥栖",
-    "away": "横浜FC",
+    "away": "アルビレックス新潟",
     "venue": "駅スタ"
   },
-  "nextRoundSec": "第22節",
+  "nextRoundSec": "第23節",
   "nextRoundFixtures": [
     {
       "id": "f_tosu",
       "home": "サガン鳥栖",
-      "away": "横浜FC",
+      "away": "アルビレックス新潟",
       "isTosu": true
     },
     {
@@ -123,11 +111,11 @@
   "aiPredictions": {
     "f_tosu": {
       "home": "サガン鳥栖",
-      "away": "横浜FC",
+      "away": "アルビレックス新潟",
       "choice": "away",
       "hs": 0,
-      "as": 1,
-      "reason": "横浜FCがアウェイで優勢予想"
+      "as": 2,
+      "reason": "アルビレックス新潟の勝点・得失点指標が優位"
     },
     "f2": {
       "home": "アルビレックス新潟",
@@ -205,17 +193,10 @@
   "aiPredictionsMeta": {
     "sourceType": "server_model",
     "sourceLabel": "J2スタッツAIモデル",
-    "roundSec": "第22節",
-    "updatedAt": "2026/12/12 23:51 JST"
+    "roundSec": "第23節",
+    "updatedAt": "2026/12/13 13:37 JST"
   },
   "upcoming": [
-    {
-      "sec": "第22節",
-      "date": "12月12日(土) 14:00",
-      "home": "サガン鳥栖",
-      "away": "横浜FC",
-      "venue": "駅スタ"
-    },
     {
       "sec": "第23節",
       "date": "2月20日(土) 18:00",
@@ -331,14 +312,23 @@
   ],
   "results": [
     {
+      "sec": "第22節",
+      "date": "12月12日(土) 14:00",
+      "home": "サガン鳥栖",
+      "away": "横浜FC",
+      "venue": "駅スタ",
+      "hs": 0,
+      "as": 0,
+      "highlightYoutubeId": "99Dv78B0nfU"
+    },
+    {
       "sec": "第21節",
       "date": "12月5日(土) 14:00",
       "home": "ヴァンフォーレ甲府",
       "away": "サガン鳥栖",
       "venue": "JITス",
       "hs": 1,
-      "as": 3,
-      "highlightYoutubeId": "wkOMP83ovA8"
+      "as": 3
     },
     {
       "sec": "第20節",
