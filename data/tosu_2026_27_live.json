@@ -2,7 +2,7 @@
   "meta": {
     "season": "2026/27",
     "roundLabel": "J2 第22節終了時点",
-    "source": "自動更新: 順位表(20クラブ) / J2(完了22・予定16) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / TOPICS更新（2026/12/21 12:43 JST）"
+    "source": "自動更新: 順位表(20クラブ) / J2(完了22・予定16) / 次節カード(10試合) / 選手(34名) / AI予想(J2スタッツAIモデル) / MOM更新 / ハイライト反映 / TOPICS更新（2026/12/21 18:45 JST）"
   },
   "liveMatch": null,
   "topics": {
@@ -12,8 +12,8 @@
     "items": [
       {
         "badge": "2026.12.21",
-        "text": "クラブ 九州・沖縄Jリーグ7クラブ d払い・dポイントきせかえキャンペーン開催! New",
-        "url": "https://www.sagan-tosu.net/news/p/56298/"
+        "text": "チーム エジケ 唯吹ヴィンセントジュニア選手 プロ契約締結のお知らせ New",
+        "url": "https://www.sagan-tosu.net/news/p/56272/"
       }
     ]
   },
@@ -194,7 +194,7 @@
     "sourceType": "server_model",
     "sourceLabel": "J2スタッツAIモデル",
     "roundSec": "第23節",
-    "updatedAt": "2026/12/21 12:43 JST"
+    "updatedAt": "2026/12/21 18:45 JST"
   },
   "upcoming": [
     {
